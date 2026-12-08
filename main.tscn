@@ -1,0 +1,187 @@
+[gd_scene format=3 uid="uid://bki0eagwfe36x"]
+
+[ext_resource type="Script" uid="uid://1adyhddofx6" path="res://main.gd" id="1_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://cekvwev55duxr" path="res://icon.svg" id="2_0xm2m"]
+
+[node name="main" type="CanvasLayer" unique_id=1643942627]
+script = ExtResource("1_0xm2m")
+metadata/_edit_vertical_guides_ = [-48.0]
+
+[node name="screen" type="Control" parent="." unique_id=350550345]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="screen" unique_id=1633453250]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = -32.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="screen/HBoxContainer" unique_id=836199170]
+custom_minimum_size = Vector2(400, 0)
+custom_maximum_size = Vector2(400, -1)
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="PlayButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=934351619]
+custom_maximum_size = Vector2(350, -1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "PLAY"
+
+[node name="SettingsButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=1546184951]
+custom_maximum_size = Vector2(350, -1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "SETTINGS"
+
+[node name="CreditsButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=881126485]
+custom_maximum_size = Vector2(350, -1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "CREDITS"
+
+[node name="PlayContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=1889563719]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GridContainer" type="GridContainer" parent="screen/HBoxContainer/PlayContainer" unique_id=319798012]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 19
+columns = 4
+
+[node name="Button" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1217487430]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button2" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1515649522]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button3" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=2112825137]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button4" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=31525159]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button5" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=258376490]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button6" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1696587382]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button7" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=896385284]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button8" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=31524583]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button9" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1560307306]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button10" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1294383807]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button11" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1641289628]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Button12" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1015736481]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Tropical"
+icon = ExtResource("2_0xm2m")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="SettingsContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=286779610]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CreditsContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=2113200082]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+
+[connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/CreditsButton" to="." method="_on_credits_button_pressed"]

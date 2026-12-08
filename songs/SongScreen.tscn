@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://goqccfhiqadq"]
+
+[ext_resource type="PackedScene" uid="uid://dnoiyaaycebv8" path="res://character/performer.tscn" id="1_qld7m"]
+[ext_resource type="Script" uid="uid://dor18gvw6gg1" path="res://songs/song_screen.gd" id="1_xh2if"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g7b7a"]
+
+[node name="SongScreen" type="Control" unique_id=1035283638]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_xh2if")
+
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=1874148650]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -656.0
+offset_top = -360.0
+offset_right = 640.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Control2" type="Control" parent="MainLayout" unique_id=2126985285]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="MainLayout/Control2" unique_id=1744934548]
+layout_mode = 0
+offset_top = 240.0
+offset_right = 1296.0
+offset_bottom = 576.0
+size_flags_vertical = 3
+
+[node name="PerformerArea" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer" unique_id=441212092]
+layout_mode = 2
+theme_override_constants/separation = 200
+alignment = 1
+
+[node name="Performer" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=670882262 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer2" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=147621340 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer3" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=2140067583 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer4" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=1115867500 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer5" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=1376862107 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MainLayout" unique_id=540759459]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainLayout/MarginContainer" unique_id=1574221905]
+clip_contents = true
+layout_mode = 2
+alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer" unique_id=1841953542]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="InstrumentGrid" type="HBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer" unique_id=798493821]
+custom_maximum_size = Vector2(-1, 80)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Button" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=643010380]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button2" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=982271787]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button3" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=1759190977]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button4" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=149192391]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button5" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=1429705566]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="InstrumentGrid2" type="HBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer" unique_id=114065763]
+custom_maximum_size = Vector2(-1, 80)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Button" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=2080317953]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button2" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=2058733927]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button3" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=533085468]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button4" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=815377406]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="Button5" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=256534874]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")

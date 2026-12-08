@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://boash4vtc1sos"
+path="res://.godot/imported/grand piano.mp3-f580200c175d24e547d79b000332cb6a.mp3str"
+
+[deps]
+
+source_file="res://audio/Edwan_Permich_Tropical/grand piano.mp3"
+dest_files=["res://.godot/imported/grand piano.mp3-f580200c175d24e547d79b000332cb6a.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

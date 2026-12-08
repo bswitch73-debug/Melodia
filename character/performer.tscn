@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dnoiyaaycebv8"]
+
+[ext_resource type="Script" uid="uid://cmfkypwefxj21" path="res://character/performer.gd" id="1_l66jg"]
+[ext_resource type="Texture2D" uid="uid://cekvwev55duxr" path="res://icon.svg" id="2_xhyh1"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_g7b7a"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_xhyh1")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_g7b7a"]
+
+[node name="Performer" type="Control" unique_id=147621340]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_l66jg")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2023492979]
+position = Vector2(0, -56)
+scale = Vector2(1, 1.875)
+sprite_frames = SubResource("SpriteFrames_g7b7a")
+animation = &"idle"
+
+[node name="DropArea" type="Control" parent="." unique_id=809488676]
+anchors_preset = 0
+offset_left = -48.0
+offset_top = 64.0
+offset_right = 48.0
+offset_bottom = 128.0
+
+[node name="TextureRect" type="TextureRect" parent="DropArea" unique_id=981465675]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_g7b7a")

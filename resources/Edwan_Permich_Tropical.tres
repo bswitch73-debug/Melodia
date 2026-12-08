@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="ChirpEvent" format=3 uid="uid://evbxhqb1ii8"]
+
+[ext_resource type="Script" uid="uid://clpamb1o6urh" path="res://addons/chirp/resources/chirp_automation.gd" id="1_lib17"]
+[ext_resource type="Script" uid="uid://b7yhg6i45p25p" path="res://addons/chirp/resources/chirp_instrument.gd" id="2_vrmao"]
+[ext_resource type="Script" uid="uid://datf4o8lj1x7f" path="res://addons/chirp/resources/chirp_marker.gd" id="3_0tmbw"]
+[ext_resource type="AudioStream" uid="uid://dbtr6on5nu8fu" path="res://audio/Edwan_Permich_Tropical/harp.mp3" id="3_1pmgw"]
+[ext_resource type="AudioStream" uid="uid://d1tl8xnd881sv" path="res://audio/Edwan_Permich_Tropical/kick.mp3" id="3_vrmao"]
+[ext_resource type="AudioStream" uid="uid://im1xjjf7lnp5" path="res://audio/Edwan_Permich_Tropical/percs.mp3" id="4_0tmbw"]
+[ext_resource type="Script" uid="uid://1wv507u2d2r0" path="res://addons/chirp/resources/chirp_lfo.gd" id="4_1pmgw"]
+[ext_resource type="AudioStream" uid="uid://dj77j5bnql08q" path="res://audio/Edwan_Permich_Tropical/bass.mp3" id="4_6hlcm"]
+[ext_resource type="Script" uid="uid://cpn7bgxrt8srh" path="res://addons/chirp/resources/chirp_parameter.gd" id="5_6hlcm"]
+[ext_resource type="Script" uid="uid://ctg6uoo86vonq" path="res://addons/chirp/resources/chirp_event.gd" id="6_eswfn"]
+[ext_resource type="AudioStream" uid="uid://dwtivaurpm716" path="res://audio/Edwan_Permich_Tropical/choir.mp3" id="7_ccglm"]
+[ext_resource type="AudioStream" uid="uid://boash4vtc1sos" path="res://audio/Edwan_Permich_Tropical/grand piano.mp3" id="8_82sd5"]
+[ext_resource type="AudioStream" uid="uid://bxpduosr3dr8i" path="res://audio/Edwan_Permich_Tropical/noise.mp3" id="9_ces8t"]
+
+[sub_resource type="Resource" id="Resource_vrmao"]
+script = ExtResource("2_vrmao")
+streams = Array[AudioStream]([ExtResource("3_vrmao")])
+length = 16.485560622880723
+metadata/_custom_type_script = "uid://b7yhg6i45p25p"
+
+[sub_resource type="Resource" id="Resource_0tmbw"]
+script = ExtResource("2_vrmao")
+streams = Array[AudioStream]([ExtResource("4_0tmbw")])
+metadata/_custom_type_script = "uid://b7yhg6i45p25p"
+
+[sub_resource type="Resource" id="Resource_1pmgw"]
+script = ExtResource("2_vrmao")
+streams = Array[AudioStream]([ExtResource("4_6hlcm")])
+metadata/_custom_type_script = "uid://b7yhg6i45p25p"
+
+[sub_resource type="Resource" id="Resource_6hlcm"]
+script = ExtResource("2_vrmao")
+streams = Array[AudioStream]([ExtResource("3_1pmgw")])
+length = 17.454545454545453
+metadata/_custom_type_script = "uid://b7yhg6i45p25p"
+
+[sub_resource type="Resource" id="Resource_ccglm"]
+script = ExtResource("2_vrmao")
+streams = Array[AudioStream]([ExtResource("7_ccglm")])
+length = 17.464333
+metadata/_custom_type_script = "uid://b7yhg6i45p25p"
+
+[sub_resource type="Resource" id="Resource_82sd5"]
+script = ExtResource("2_vrmao")
+streams = Array[AudioStream]([ExtResource("8_82sd5")])
+length = 17.454545454545453
+metadata/_custom_type_script = "uid://b7yhg6i45p25p"
+
+[sub_resource type="Resource" id="Resource_ces8t"]
+script = ExtResource("2_vrmao")
+streams = Array[AudioStream]([ExtResource("9_ces8t")])
+length = 17.464333
+metadata/_custom_type_script = "uid://b7yhg6i45p25p"
+
+[sub_resource type="Resource" id="Resource_eswfn"]
+script = ExtResource("3_0tmbw")
+kind = 1
+bpm = 110.0
+
+[sub_resource type="Resource" id="Resource_vhbaq"]
+script = ExtResource("3_0tmbw")
+kind = 2
+end = 17.464333
+
+[resource]
+script = ExtResource("6_eswfn")
+instruments = Array[ExtResource("2_vrmao")]([SubResource("Resource_vrmao"), SubResource("Resource_0tmbw"), SubResource("Resource_1pmgw"), SubResource("Resource_6hlcm"), SubResource("Resource_ccglm"), SubResource("Resource_82sd5"), SubResource("Resource_ces8t")])
+sheet_mode = 2
+markers = Array[ExtResource("3_0tmbw")]([SubResource("Resource_eswfn"), SubResource("Resource_vhbaq")])
+metadata/_custom_type_script = "uid://ctg6uoo86vonq"
