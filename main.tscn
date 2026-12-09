@@ -67,6 +67,7 @@ theme_override_constants/v_separation = 19
 columns = 4
 
 [node name="ExampleButton" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1015736481]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
 text = "Tropical"
