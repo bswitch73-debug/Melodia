@@ -657,12 +657,20 @@ func fade_instrument_volume(
 	)
 
 
-func remove_from_performer(performer: MelodiaPerformer) -> void:
+func remove_from_performer(
+	performer: MelodiaPerformer,
+	expected_instrument_name: String = ""
+) -> void:
 	if not performers.has(performer):
 		return
 
 	if not performer.has_instrument():
 		return
+
+	# Make sure we only remove the instrument that was dragged.
+	if not expected_instrument_name.is_empty():
+		if performer.assigned_instrument_name != expected_instrument_name:
+			return
 
 	var instrument: ChirpInstrument = performer.assigned_instrument
 	var instrument_name := performer.assigned_instrument_name

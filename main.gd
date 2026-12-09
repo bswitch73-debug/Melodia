@@ -8,9 +8,13 @@ extends CanvasLayer
 @onready var SettingsContainer: Container = $screen/HBoxContainer/SettingsContainer
 @onready var CreditsContainer: Container = $screen/HBoxContainer/CreditsContainer
 
-func _ready() -> void:
-	pass
+var songs: Dictionary
 
+func _ready() -> void:
+	song_names(null)
+
+func song_names(name):
+	pass
 
 func _on_play_button_pressed() -> void:
 	PlayContainer.visible = true
