@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="chirp"
+config/name="medolia"
 run/main_scene="uid://bki0eagwfe36x"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
