@@ -30,13 +30,28 @@ animation = &"idle"
 
 [node name="DropArea" type="Control" parent="." unique_id=809488676]
 anchors_preset = 0
-offset_left = -48.0
-offset_top = 64.0
-offset_right = 48.0
+offset_left = -64.0
+offset_top = -176.0
+offset_right = 64.0
 offset_bottom = 128.0
 script = ExtResource("3_qfa3w")
 
-[node name="Button" type="Button" parent="DropArea" unique_id=2146614344]
+[node name="button" type="Control" parent="DropArea" unique_id=1788155761]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -64.0
+offset_right = 48.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("3_qfa3w")
+
+[node name="Button" type="Button" parent="DropArea/button" unique_id=494961347]
+visible = false
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 1
 anchors_preset = 15
