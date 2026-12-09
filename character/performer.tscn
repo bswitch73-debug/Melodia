@@ -15,7 +15,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="CanvasTexture" id="CanvasTexture_g7b7a"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j1amf"]
 
 [node name="Performer" type="Control" unique_id=147621340 groups=["song_screen"]]
 layout_mode = 3
@@ -36,12 +36,12 @@ offset_right = 48.0
 offset_bottom = 128.0
 script = ExtResource("3_qfa3w")
 
-[node name="TextureRect" type="TextureRect" parent="DropArea" unique_id=981465675]
+[node name="Button" type="Button" parent="DropArea" unique_id=2146614344]
+custom_minimum_size = Vector2(110, 70)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("CanvasTexture_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_j1amf")
