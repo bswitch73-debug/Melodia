@@ -81,7 +81,6 @@ func _ready() -> void:
 
 # Song loading
 
-
 func load_song() -> void:
 	var selected_song: Variant = get_tree().get_meta(
 		"selected_song",
@@ -92,7 +91,6 @@ func load_song() -> void:
 		song_event = selected_song
 	else:
 		push_error("No valid song was selected from the Main screen.")
-
 
 # Song playback
 
