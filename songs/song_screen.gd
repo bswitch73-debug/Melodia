@@ -1,46 +1,713 @@
+
 extends Control
 
-var song_event: ChirpEvent = preload("res://resources/Edwan_Permich_Tropical.tres")
+# Song
+
+var song_event: ChirpEvent
 var song_playback: ChirpEventInstance
 
-var kick: ChirpInstrument
-var percs: ChirpInstrument
-var bass: ChirpInstrument
-var harp: ChirpInstrument
-var choir: ChirpInstrument
-var grand_piano: ChirpInstrument
-var noise: ChirpInstrument
 
-var original_volume: float = 0
-var muted_volume: float = -80
+# Instrument discovery
+
+var instruments: Array[Dictionary] = []
+var instruments_by_name: Dictionary = {}
+
+
+# Instrument playback
+
+const QUANTIZE_EVERY_BARS: int = 2
+
+var muted_volume: float = -80.0
+var volume_fade_duration: float = 0.20
+
+var instrument_volumes: Dictionary = {}
+var instrument_tweens: Dictionary = {}
+
+var requested_instruments: Dictionary = {}
+var active_instruments: Dictionary = {}
+
+
+# Instrument buttons
+
+var instrument_buttons: Array[Button] = []
+var buttons_by_instrument_id: Dictionary = {}
+
+
+# Performers
+
+var performers: Array[MelodiaPerformer] = []
+
+
+# Scene references
+
+@onready var instrument_grid: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid
+
+@onready var instrument_grid_2: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2
+
+@onready var performer_area: HBoxContainer = $MainLayout/Control2/MarginContainer/PerformerArea
+
+
+# Initialization
 
 func _ready() -> void:
+
+	add_to_group("song_screen")
+
+	load_song()
+
+	if song_event == null:
+		push_error("Song event could not be loaded.")
+		return
+
+	if song_event.sheet_mode != ChirpEvent.SheetMode.TIMELINE:
+		push_error("Song must use TIMELINE mode.")
+		return
+
 	song_playback = Chirp.create_instance(song_event)
-	instruments()
-	start_song()
+
+	song_playback.timeline_beat.connect(_on_timeline_beat)
+
+	discover_instruments(song_event)
+
+	prepare_performers()
+
+	prepare_instrument_buttons()
+
+	# The song does not start automatically.
+
+
+# Song loading
+
+func load_song() -> void:
+
+	song_event = preload("res://resources/Edwan_Permich_Tropical.tres")
+
+
+# Song playback
 
 func start_song() -> void:
-	if song_playback != null:
-		song_playback.start()
 
-func stop_song() -> void:
-	if song_playback != null:
-		song_playback.stop()
+	if song_playback == null:
+		return
 
-func instruments() -> void:
-	kick = song_event.instruments[0]
-	percs = song_event.instruments[1]
-	bass = song_event.instruments[2]
-	harp = song_event.instruments[3]
-	choir = song_event.instruments[4]
-	grand_piano = song_event.instruments[5]
-	noise = song_event.instruments[6]
+	for info in instruments:
 
+		var instrument: ChirpInstrument = info["instrument"]
 
-func mute_instrument(instrument: ChirpInstrument) -> void:
-	if instrument != null:
 		instrument.volume_db = muted_volume
 
+		var instrument_id := instrument.get_instance_id()
+
+		active_instruments[instrument_id] = false
+
+	song_playback.start()
+
+
+func stop_song() -> void:
+
+	if song_playback != null:
+		song_playback.stop(false)
+
+	# Cancel volume animations.
+
+	for instrument_id in instrument_tweens:
+
+		var tween: Tween = instrument_tweens[instrument_id]
+
+		if is_instance_valid(tween):
+			tween.kill()
+
+	instrument_tweens.clear()
+
+	# Reset playback states.
+
+	requested_instruments.clear()
+	active_instruments.clear()
+
+	for info in instruments:
+
+		var instrument: ChirpInstrument = info["instrument"]
+
+		var instrument_id := instrument.get_instance_id()
+
+		instrument.volume_db = muted_volume
+
+		if buttons_by_instrument_id.has(instrument_id):
+
+			var button: Button = buttons_by_instrument_id[instrument_id]
+
+			button.modulate = Color.WHITE
+
+
+func _exit_tree() -> void:
+
+	stop_song()
+
+	# Restore original instrument volumes.
+
+	for info in instruments:
+
+		var instrument: ChirpInstrument = info["instrument"]
+
+		var instrument_id := instrument.get_instance_id()
+
+		instrument.volume_db = instrument_volumes.get(
+			instrument_id,
+			0.0
+		)
+
+
+# Instrument discovery
+
+func discover_instruments(event: ChirpEvent) -> void:
+
+	instruments.clear()
+	instruments_by_name.clear()
+
+	if event == null:
+		return
+
+	for index in range(event.instruments.size()):
+
+		var instrument: ChirpInstrument = event.instruments[index]
+
+		if instrument == null:
+			continue
+
+		var sound_names: Array[String] = []
+		var sound_paths: Array[String] = []
+
+		for stream in instrument.streams:
+
+			if stream == null:
+				continue
+
+			var path := stream.resource_path
+
+			var sound_name := path.get_file().get_basename()
+
+			if sound_name.is_empty():
+				sound_name = stream.resource_name
+
+			if not sound_name.is_empty():
+
+				sound_names.append(sound_name)
+
+				sound_paths.append(path)
+
+		var info := {
+			"instrument": instrument,
+			"index": index,
+			"kind": instrument.kind,
+			"sound_names": sound_names,
+			"sound_paths": sound_paths,
+			"programmer_key": instrument.programmer_key,
+			"nested_event": instrument.event
+		}
+
+		instruments.append(info)
+
+		# Register sound names.
+
+		for sound_name in sound_names:
+
+			register_instrument_name(sound_name, info)
+
+		# Register programmer key.
+
+		if not instrument.programmer_key.is_empty():
+
+			register_instrument_name(
+				instrument.programmer_key,
+				info
+			)
+
+		# Register display name.
+
+		var display_name := get_instrument_name(instrument, index)
+
+		register_instrument_name(display_name, info)
+
+		# Remember original volume.
+
+		instrument_volumes[instrument.get_instance_id()] = instrument.volume_db
+
+
+func register_instrument_name(
+	instrument_name: String,
+	info: Dictionary
+) -> void:
+
+	var key := instrument_name.to_lower().strip_edges()
+
+	if key.is_empty():
+		return
+
+	if not instruments_by_name.has(key):
+		instruments_by_name[key] = []
+
+	if not instruments_by_name[key].has(info):
+		instruments_by_name[key].append(info)
+
+
+# Instrument searching
+
+func find_instrument(sound_name: String) -> ChirpInstrument:
+
+	var key := sound_name.to_lower().strip_edges()
+
+	if not instruments_by_name.has(key):
+		return null
+
+	var results: Array = instruments_by_name[key]
+
+	if results.is_empty():
+		return null
+
+	return results[0]["instrument"]
+
+
+func search_instruments(query: String) -> Array[Dictionary]:
+
+	var results: Array[Dictionary] = []
+
+	var search := query.to_lower()
+
+	for info in instruments:
+
+		var found := false
+
+		for sound_name in info["sound_names"]:
+
+			if sound_name.to_lower().contains(search):
+				found = true
+				break
+
+		if not found:
+
+			if info["programmer_key"].to_lower().contains(search):
+				found = true
+
+		if found:
+			results.append(info)
+
+	return results
+
+
+# Instrument name generation
+
+func get_instrument_name(
+	instrument: ChirpInstrument,
+	index: int
+) -> String:
+
+	if instrument.kind == ChirpInstrument.Kind.PROGRAMMER:
+
+		if not instrument.programmer_key.is_empty():
+			return instrument.programmer_key.capitalize()
+
+	if instrument.kind == ChirpInstrument.Kind.EVENT:
+
+		if instrument.event != null:
+
+			if not instrument.event.resource_name.is_empty():
+				return instrument.event.resource_name.capitalize()
+
+	if not instrument.streams.is_empty():
+
+		var stream := instrument.streams[0]
+
+		if stream != null:
+
+			var sound_name := stream.resource_path.get_file().get_basename()
+
+			if sound_name.is_empty():
+				sound_name = stream.resource_name
+
+			if not sound_name.is_empty():
+				return sound_name.replace("_", " ").capitalize()
+
+	return "Instrument %d" % (index + 1)
+
+
+# Performer preparation
+
+func prepare_performers() -> void:
+
+	performers.clear()
+
+	for child in performer_area.get_children():
+
+		if child is MelodiaPerformer:
+
+			var performer: MelodiaPerformer = child
+
+			performers.append(performer)
+
+			performer.clear_instrument()
+
+	print("Found performers: ", performers.size())
+
+
+# Instrument button preparation
+
+func prepare_instrument_buttons() -> void:
+
+	instrument_buttons.clear()
+	buttons_by_instrument_id.clear()
+
+	for button in instrument_grid.get_children():
+
+		if button is Button:
+			instrument_buttons.append(button)
+
+	for button in instrument_grid_2.get_children():
+
+		if button is Button:
+			instrument_buttons.append(button)
+
+	for index in range(instrument_buttons.size()):
+
+		var button := instrument_buttons[index]
+
+		if index >= instruments.size():
+
+			button.hide()
+			button.disabled = true
+
+			button.remove_meta("instrument")
+			button.remove_meta("instrument_name")
+
+			continue
+
+		var info: Dictionary = instruments[index]
+
+		var instrument: ChirpInstrument = info["instrument"]
+
+		var display_name := get_instrument_name(
+			instrument,
+			index
+		)
+
+		var instrument_id := instrument.get_instance_id()
+
+		button.text = display_name
+
+		button.set_meta("instrument_name", display_name)
+		button.set_meta("instrument", instrument)
+		button.set_meta("instrument_id", instrument_id)
+
+		requested_instruments[instrument_id] = false
+		active_instruments[instrument_id] = false
+
+		buttons_by_instrument_id[instrument_id] = button
+
+		button.modulate = Color.WHITE
+
+		button.show()
+		button.disabled = false
+
+	print("Prepared instrument buttons: ", instrument_buttons.size())
+
+
+# Drag-and-drop assignment
+
+func assign_to_performer(
+	performer: MelodiaPerformer,
+	instrument_name: String
+) -> void:
+
+	if not performers.has(performer):
+		push_warning("Performer does not belong to this song screen.")
+		return
+
+	var instrument: ChirpInstrument = find_instrument(instrument_name)
+
+	if instrument == null:
+		push_warning("Instrument not found: " + instrument_name)
+		return
+
+	var instrument_id := instrument.get_instance_id()
+
+	# Don't assign the same instrument twice.
+
+	if performer.assigned_instrument == instrument:
+		return
+
+	# Find whether another performer owns this instrument.
+
+	for other in performers:
+
+		if other != performer and other.assigned_instrument == instrument:
+
+			other.clear_instrument()
+
+			set_performer_idle(other)
+
+	# Remove the target performer's previous instrument.
+
+	if performer.has_instrument():
+
+		var previous: ChirpInstrument = performer.assigned_instrument
+
+		var previous_name := performer.assigned_instrument_name
+
+		var previous_id := previous.get_instance_id()
+
+		requested_instruments[previous_id] = false
+		active_instruments[previous_id] = false
+
+		fade_instrument_volume(previous, muted_volume)
+
+		set_instrument_button_visible(previous_name, true)
+
+		set_performer_idle(performer)
+
+	# Assign the new instrument.
+
+	performer.assign_instrument(instrument_name, instrument)
+
+	requested_instruments[instrument_id] = true
+
+	# Hide the instrument from the tray.
+
+	set_instrument_button_visible(instrument_name, false)
+
+	# Start the music clock if necessary.
+
+	if song_playback == null or not song_playback.is_playing():
+
+		start_song()
+
+	else:
+
+		# If it was already active, update the new performer's animation.
+
+		if active_instruments.get(instrument_id, false):
+
+			set_performer_animation(performer, instrument_name)
+
+	print(
+		instrument_name,
+		" assigned to ",
+		performer.name
+	)
+
+
+# Instrument tray visibility
+
+func set_instrument_button_visible(
+	instrument_name: String,
+	is_visible: bool
+) -> void:
+
+	for button in instrument_buttons:
+
+		if str(button.get_meta("instrument_name", "")) == instrument_name:
+
+			button.visible = is_visible
+
+
+# Check requested instruments
+
+func has_requested_instruments() -> bool:
+
+	for instrument_id in requested_instruments:
+
+		if requested_instruments[instrument_id]:
+			return true
+
+	return false
+
+
+# Musical synchronization
+
+func _on_timeline_beat(
+	bar: int,
+	beat: int,
+	_position: float,
+	_tempo: float,
+	_time_signature: Vector2i
+) -> void:
+
+	# Only activate on the first beat of qualifying bars.
+
+	if beat != 1:
+		return
+
+	# Chirp bars start at 1.
+	# Qualifying bars are 1, 3, 5, 7, 9...
+
+	if (bar - 1) % QUANTIZE_EVERY_BARS != 0:
+		return
+
+	activate_requested_instruments()
+
+
+# Activate requested instruments
+
+func activate_requested_instruments() -> void:
+
+	for info in instruments:
+
+		var instrument: ChirpInstrument = info["instrument"]
+
+		var instrument_id := instrument.get_instance_id()
+
+		var is_requested: bool = requested_instruments.get(
+			instrument_id,
+			false
+		)
+
+		var is_active: bool = active_instruments.get(
+			instrument_id,
+			false
+		)
+
+		if is_requested and not is_active:
+
+			active_instruments[instrument_id] = true
+
+			unmute_instrument(instrument)
+
+			# Activate the matching performer animation.
+
+			for performer in performers:
+
+				if performer.assigned_instrument == instrument:
+
+					set_performer_animation(
+						performer,
+						performer.assigned_instrument_name
+					)
+
+			if buttons_by_instrument_id.has(instrument_id):
+
+				var button: Button = buttons_by_instrument_id[instrument_id]
+
+				button.modulate = Color.WHITE
+
+
+# Instrument mute
+
+func mute_instrument(instrument: ChirpInstrument) -> void:
+
+	if instrument == null:
+		return
+
+	var instrument_id := instrument.get_instance_id()
+
+	active_instruments[instrument_id] = false
+
+	fade_instrument_volume(instrument, muted_volume)
+
+
+# Instrument unmute
+
 func unmute_instrument(instrument: ChirpInstrument) -> void:
-	if instrument != null:
-		instrument.volume_db = original_volume
+
+	if instrument == null:
+		return
+
+	var instrument_id := instrument.get_instance_id()
+
+	var target_volume: float = instrument_volumes.get(
+		instrument_id,
+		0.0
+	)
+
+	fade_instrument_volume(instrument, target_volume)
+
+
+# Smooth volume transitions
+
+func fade_instrument_volume(
+	instrument: ChirpInstrument,
+	target_volume: float
+) -> void:
+
+	if instrument == null:
+		return
+
+	var instrument_id := instrument.get_instance_id()
+
+	# Cancel previous fade.
+
+	var previous_tween: Tween = instrument_tweens.get(instrument_id)
+
+	if is_instance_valid(previous_tween):
+		previous_tween.kill()
+
+	# Start new fade.
+
+	var tween := create_tween()
+
+	instrument_tweens[instrument_id] = tween
+
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(
+		instrument,
+		"volume_db",
+		target_volume,
+		volume_fade_duration
+	)
+
+
+# Animation selection
+
+func get_animation_for_instrument(instrument_name: String) -> String:
+
+	var name := instrument_name.to_lower()
+
+	if "piano" in name:
+		return "piano_play"
+
+	if "kick" in name or "drum" in name:
+		return "drum_play"
+
+	if "perc" in name:
+		return "percussion_play"
+
+	if "bass" in name:
+		return "bass_play"
+
+	if "harp" in name:
+		return "harp_play"
+
+	if "choir" in name:
+		return "sing"
+
+	return "idle"
+
+
+# Performer animation communication
+
+func set_performer_animation(
+	performer: MelodiaPerformer,
+	instrument_name: String
+) -> void:
+
+	var animation_name := get_animation_for_instrument(instrument_name)
+
+	if performer.has_method("play_instrument_animation"):
+
+		performer.play_instrument_animation(instrument_name)
+
+	else:
+
+		# Store the animation name for the animation system we will add.
+
+		performer.set_meta("requested_animation", animation_name)
+
+
+func set_performer_idle(performer: MelodiaPerformer) -> void:
+
+	if performer.has_method("play_idle"):
+
+		performer.play_idle()
+
+	else:
+
+		performer.set_meta("requested_animation", "idle")

@@ -16,7 +16,7 @@ animations = [{
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_g7b7a"]
 
-[node name="Performer" type="Control" unique_id=147621340]
+[node name="Performer" type="Control" unique_id=147621340 groups=["song_screen"]]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_l66jg")
