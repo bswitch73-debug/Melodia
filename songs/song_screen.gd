@@ -498,8 +498,7 @@ func assign_to_performer(
 
 func set_instrument_button_visible(
 	instrument_name: String,
-	is_visible: bool
-) -> void:
+	is_visible: bool ) -> void:
 
 	for button in instrument_buttons:
 
@@ -658,7 +657,6 @@ func fade_instrument_volume(
 # Animation selection
 
 func get_animation_for_instrument(instrument_name: String) -> String:
-
 	var name := instrument_name.to_lower()
 
 	if "piano" in name:
