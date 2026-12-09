@@ -81,9 +81,17 @@ func _ready() -> void:
 
 # Song loading
 
-func load_song() -> void:
 
-	song_event = preload("res://resources/Edwan_Permich_Tropical.tres")
+func load_song() -> void:
+	var selected_song: Variant = get_tree().get_meta(
+		"selected_song",
+		null
+	)
+
+	if selected_song is ChirpEvent:
+		song_event = selected_song
+	else:
+		push_error("No valid song was selected from the Main screen.")
 
 
 # Song playback
