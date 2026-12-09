@@ -50,10 +50,13 @@ var performers: Array[MelodiaPerformer] = []
 # Initialization
 
 func _ready() -> void:
-
+	
+	add_to_group("song_screen_controller")
 	add_to_group("song_screen")
+	
 
 	load_song()
+	
 
 	if song_event == null:
 		push_error("Song event could not be loaded.")
@@ -652,6 +655,28 @@ func fade_instrument_volume(
 		target_volume,
 		volume_fade_duration
 	)
+
+
+func remove_from_performer(performer: MelodiaPerformer) -> void:
+	if not performers.has(performer):
+		return
+
+	if not performer.has_instrument():
+		return
+
+	var instrument: ChirpInstrument = performer.assigned_instrument
+	var instrument_name := performer.assigned_instrument_name
+	var instrument_id := instrument.get_instance_id()
+
+	requested_instruments[instrument_id] = false
+	active_instruments[instrument_id] = false
+
+	fade_instrument_volume(instrument, muted_volume)
+
+	performer.clear_instrument()
+	set_performer_idle(performer)
+
+	set_instrument_button_visible(instrument_name, true)
 
 
 # Animation selection

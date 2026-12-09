@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cmfkypwefxj21" path="res://character/performer.gd" id="1_l66jg"]
 [ext_resource type="Texture2D" uid="uid://cekvwev55duxr" path="res://icon.svg" id="2_xhyh1"]
 [ext_resource type="Script" uid="uid://gs3lxdcpv1aq" path="res://character/performer_drop_area.gd" id="3_qfa3w"]
+[ext_resource type="Script" uid="uid://c8ho2klya0kpk" path="res://character/performer_instrument_button.gd" id="4_pcv7w"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_g7b7a"]
 animations = [{
@@ -48,7 +49,6 @@ offset_top = -64.0
 offset_right = 48.0
 grow_horizontal = 2
 grow_vertical = 0
-script = ExtResource("3_qfa3w")
 
 [node name="Button" type="Button" parent="DropArea/button" unique_id=494961347]
 visible = false
@@ -60,3 +60,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_j1amf")
+script = ExtResource("4_pcv7w")
