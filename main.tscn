@@ -173,7 +173,7 @@ theme_override_constants/margin_bottom = 15
 [node name="ScrollContainer" type="ScrollContainer" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer" unique_id=1227707333]
 layout_mode = 2
 theme_override_constants/scrollbar_h_separation = 9
-horizontal_scroll_mode = 0
+vertical_scroll_mode = 0
 
 [node name="GridContainer" type="GridContainer" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer" unique_id=319798012]
 layout_mode = 2
@@ -181,23 +181,8 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/h_separation = 9
 theme_override_constants/v_separation = 19
-columns = 3
 
 [node name="ExampleButton" type="Button" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer" unique_id=1015736481]
-custom_minimum_size = Vector2(240, 250)
-custom_maximum_size = Vector2(300, 250)
-layout_mode = 2
-theme_override_font_sizes/font_size = 36
-text = "Tropical"
-
-[node name="ExampleButton2" type="Button" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer" unique_id=746438406]
-custom_minimum_size = Vector2(240, 250)
-custom_maximum_size = Vector2(300, 250)
-layout_mode = 2
-theme_override_font_sizes/font_size = 36
-text = "Tropical"
-
-[node name="ExampleButton3" type="Button" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer" unique_id=1155453324]
 custom_minimum_size = Vector2(240, 250)
 custom_maximum_size = Vector2(300, 250)
 layout_mode = 2
