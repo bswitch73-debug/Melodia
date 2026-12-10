@@ -81,8 +81,6 @@ func _ready() -> void:
 	# Give the buttons random colours.
 	set_colors()
 
-	# The song does not start automatically.
-
 
 # Song loading
 
@@ -121,34 +119,62 @@ func set_colors() -> void:
 		Color("#E84393"), # Pink
 		Color("#1ABC9C"), # Turquoise
 		Color("#F1C40F"), # Yellow
-		Color("#E74C3C")  # Red
+		Color("#E74C3C"), # Red
+		Color("#808080"), # Grey
+		Color("#A9A9A9"), # Dark grey
+		Color("#C0C0C0"), # Silver
+		Color("#696969"), # Dim grey
+		Color("#95A5A6"), # Blue grey
+		Color("#D3D3D3"), # Light grey
+		Color("#795548"), # Brown
+		Color("#34495E")  # Dark blue
 	]
 
 	for button in instrument_buttons:
 
 		var base_color: Color = color_palette.pick_random()
 
-		var dark_color: Color = base_color.darkened(0.30)
+		# Slightly darker border and shadow.
+		var dark_color: Color = base_color.darkened(0.20)
 
-		var normal_style := button.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
-		var hover_style := button.get_theme_stylebox("hover").duplicate() as StyleBoxFlat
-		var pressed_style := button.get_theme_stylebox("pressed").duplicate() as StyleBoxFlat
+		# Get the original button styles.
+		var normal_source := button.get_theme_stylebox("normal")
+		var hover_source := button.get_theme_stylebox("hover")
+		var pressed_source := button.get_theme_stylebox("pressed")
 
-		# Normal style.
+		if normal_source == null:
+			continue
+
+		if hover_source == null:
+			hover_source = normal_source
+
+		if pressed_source == null:
+			pressed_source = normal_source
+
+		# Duplicate styles so original theme resources are not changed.
+		var normal_style := normal_source.duplicate() as StyleBoxFlat
+		var hover_style := hover_source.duplicate() as StyleBoxFlat
+		var pressed_style := pressed_source.duplicate() as StyleBoxFlat
+
+		if normal_style == null or hover_style == null or pressed_style == null:
+			continue
+
+		# Normal button.
 		normal_style.bg_color = base_color
 		normal_style.border_color = dark_color
 		normal_style.shadow_color = dark_color
 
-		# Hover style.
-		hover_style.bg_color = base_color.lightened(0.15)
+		# Hover button.
+		hover_style.bg_color = base_color.lightened(0.10)
 		hover_style.border_color = dark_color
 		hover_style.shadow_color = dark_color
 
-		# Pressed style.
-		pressed_style.bg_color = base_color.darkened(0.15)
+		# Pressed button.
+		pressed_style.bg_color = base_color.darkened(0.10)
 		pressed_style.border_color = dark_color
 		pressed_style.shadow_color = dark_color
 
+		# Apply styles.
 		button.add_theme_stylebox_override("normal", normal_style)
 		button.add_theme_stylebox_override("hover", hover_style)
 		button.add_theme_stylebox_override("pressed", pressed_style)
@@ -529,7 +555,9 @@ func assign_to_performer(
 	performer.assign_instrument(instrument_name, instrument)
 
 	for button in instrument_buttons:
+
 		if str(button.get_meta("instrument_name", "")) == instrument_name:
+
 			performer.copy_instrument_style(button)
 			break
 
@@ -784,6 +812,7 @@ func set_performer_animation(
 
 func set_performer_idle(performer: MelodiaPerformer) -> void:
 	pass
+
 
 # Back button
 

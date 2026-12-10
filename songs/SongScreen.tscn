@@ -139,7 +139,7 @@ size_flags_vertical = 3
 
 [node name="PerformerArea" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer" unique_id=441212092]
 layout_mode = 2
-theme_override_constants/separation = 200
+theme_override_constants/separation = 244
 alignment = 1
 
 [node name="Performer" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=670882262 instance=ExtResource("1_qld7m")]
