@@ -29,3 +29,6 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	return {
 		"instrument_name": instrument_name
 	}
+
+func set_colors():
+	pass

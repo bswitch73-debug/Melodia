@@ -4,7 +4,103 @@
 [ext_resource type="Script" uid="uid://dor18gvw6gg1" path="res://songs/song_screen.gd" id="1_xh2if"]
 [ext_resource type="Script" uid="uid://k6vx25uhbftw" path="res://songs/instrument_drag_button.gd" id="3_upgea"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g7b7a"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rlw8a"]
+bg_color = Color(0.94509804, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.67559224, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.63566893, 0, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d1hpn"]
+bg_color = Color(0.94509804, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.67559224, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.63566893, 0, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_edwu0"]
+bg_color = Color(0.94509804, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.67559224, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.63566893, 0, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xx4h5"]
+bg_color = Color(0.94509804, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.67559224, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.63566893, 0, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m08yw"]
+bg_color = Color(0.94509804, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.67559224, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.63566893, 0, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_erq3o"]
+bg_color = Color(0.94509804, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.67559224, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.63566893, 0, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upgea"]
+bg_color = Color(0.94509804, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.67559224, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.63566893, 0, 0, 1)
+shadow_size = 20
 
 [node name="SongScreen" type="Control" unique_id=1035283638]
 layout_mode = 3
@@ -85,31 +181,41 @@ alignment = 1
 [node name="Button" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=643010380]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
 script = ExtResource("3_upgea")
 
 [node name="Button2" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=982271787]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
 script = ExtResource("3_upgea")
 
 [node name="Button3" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=1759190977]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
 script = ExtResource("3_upgea")
 
 [node name="Button4" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=149192391]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
 script = ExtResource("3_upgea")
 
 [node name="Button5" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=1429705566]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
 script = ExtResource("3_upgea")
 
 [node name="InstrumentGrid2" type="HBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer" unique_id=114065763]
@@ -122,31 +228,41 @@ alignment = 1
 [node name="Button" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=2080317953]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
 script = ExtResource("3_upgea")
 
 [node name="Button2" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=2058733927]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
 script = ExtResource("3_upgea")
 
 [node name="Button3" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=533085468]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
 script = ExtResource("3_upgea")
 
 [node name="Button4" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=815377406]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
 script = ExtResource("3_upgea")
 
 [node name="Button5" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=256534874]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
 script = ExtResource("3_upgea")
 
 [node name="BackButton" type="Button" parent="MainLayout/MarginContainer" unique_id=2064562148]
@@ -155,6 +271,9 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 35
+theme_override_styles/normal = SubResource("StyleBoxFlat_upgea")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_upgea")
+theme_override_styles/hover = SubResource("StyleBoxFlat_upgea")
 text = "BACK"
 
 [connection signal="pressed" from="MainLayout/MarginContainer/BackButton" to="." method="_on_back_button_pressed"]
