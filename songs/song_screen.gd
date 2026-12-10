@@ -50,13 +50,11 @@ var performers: Array[MelodiaPerformer] = []
 # Initialization
 
 func _ready() -> void:
-	
+
 	add_to_group("song_screen_controller")
 	add_to_group("song_screen")
-	
 
 	load_song()
-	
 
 	if song_event == null:
 		push_error("Song event could not be loaded.")
@@ -67,6 +65,10 @@ func _ready() -> void:
 		return
 
 	song_playback = Chirp.create_instance(song_event)
+
+	if song_playback == null:
+		push_error("Could not create song playback instance.")
+		return
 
 	song_playback.timeline_beat.connect(_on_timeline_beat)
 
@@ -82,15 +84,31 @@ func _ready() -> void:
 # Song loading
 
 func load_song() -> void:
-	var selected_song: Variant = get_tree().get_meta(
-		"selected_song",
-		null
-	)
 
-	if selected_song is ChirpEvent:
-		song_event = selected_song
-	else:
-		push_error("No valid song was selected from the Main screen.")
+	# Get the selected song path from Global.
+	var selected_song_path: String = Global.selected_song_path
+
+	if selected_song_path.is_empty():
+		push_error("No song path was selected from the Main screen.")
+		return
+
+	# Load the selected resource.
+	var loaded_song = load(selected_song_path)
+
+	if loaded_song == null:
+		push_error("Could not load song: " + selected_song_path)
+		return
+
+	# Check that the resource is a ChirpEvent.
+	if not loaded_song is ChirpEvent:
+		push_error("Selected resource is not a ChirpEvent: " + selected_song_path)
+		return
+
+	# Store the loaded song.
+	song_event = loaded_song as ChirpEvent
+
+	print("Successfully loaded song: ", selected_song_path)
+
 
 # Song playback
 
@@ -507,7 +525,8 @@ func assign_to_performer(
 
 func set_instrument_button_visible(
 	instrument_name: String,
-	is_visible: bool ) -> void:
+	is_visible: bool
+) -> void:
 
 	for button in instrument_buttons:
 
@@ -663,10 +682,13 @@ func fade_instrument_volume(
 	)
 
 
+# Remove instrument from performer
+
 func remove_from_performer(
 	performer: MelodiaPerformer,
 	expected_instrument_name: String = ""
 ) -> void:
+
 	if not performers.has(performer):
 		return
 
@@ -674,12 +696,16 @@ func remove_from_performer(
 		return
 
 	# Make sure we only remove the instrument that was dragged.
+
 	if not expected_instrument_name.is_empty():
+
 		if performer.assigned_instrument_name != expected_instrument_name:
 			return
 
 	var instrument: ChirpInstrument = performer.assigned_instrument
+
 	var instrument_name := performer.assigned_instrument_name
+
 	var instrument_id := instrument.get_instance_id()
 
 	requested_instruments[instrument_id] = false
@@ -688,6 +714,7 @@ func remove_from_performer(
 	fade_instrument_volume(instrument, muted_volume)
 
 	performer.clear_instrument()
+
 	set_performer_idle(performer)
 
 	set_instrument_button_visible(instrument_name, true)
@@ -696,6 +723,7 @@ func remove_from_performer(
 # Animation selection
 
 func get_animation_for_instrument(instrument_name: String) -> String:
+
 	var name := instrument_name.to_lower()
 
 	if "piano" in name:
@@ -734,8 +762,6 @@ func set_performer_animation(
 
 	else:
 
-		# Store the animation name for the animation system we will add.
-
 		performer.set_meta("requested_animation", animation_name)
 
 
@@ -748,3 +774,6 @@ func set_performer_idle(performer: MelodiaPerformer) -> void:
 	else:
 
 		performer.set_meta("requested_animation", "idle")
+
+func _on_back_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://main.tscn")

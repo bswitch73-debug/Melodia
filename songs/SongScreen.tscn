@@ -22,7 +22,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -656.0
+offset_left = -640.0
 offset_top = -360.0
 offset_right = 640.0
 offset_bottom = 360.0
@@ -148,3 +148,13 @@ custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_g7b7a")
 script = ExtResource("3_upgea")
+
+[node name="BackButton" type="Button" parent="MainLayout/MarginContainer" unique_id=2064562148]
+custom_minimum_size = Vector2(150, 80)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 35
+text = "BACK"
+
+[connection signal="pressed" from="MainLayout/MarginContainer/BackButton" to="." method="_on_back_button_pressed"]
