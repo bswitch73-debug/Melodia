@@ -779,28 +779,11 @@ func set_performer_animation(
 	performer: MelodiaPerformer,
 	instrument_name: String
 ) -> void:
-
-	var animation_name := get_animation_for_instrument(instrument_name)
-
-	if performer.has_method("play_instrument_animation"):
-
-		performer.play_instrument_animation(instrument_name)
-
-	else:
-
-		performer.set_meta("requested_animation", animation_name)
+	pass
 
 
 func set_performer_idle(performer: MelodiaPerformer) -> void:
-
-	if performer.has_method("play_idle"):
-
-		performer.play_idle()
-
-	else:
-
-		performer.set_meta("requested_animation", "idle")
-
+	pass
 
 # Back button
 

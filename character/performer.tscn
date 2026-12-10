@@ -1,40 +1,30 @@
 [gd_scene format=3 uid="uid://dnoiyaaycebv8"]
 
 [ext_resource type="Script" uid="uid://cmfkypwefxj21" path="res://character/performer.gd" id="1_l66jg"]
-[ext_resource type="Texture2D" uid="uid://cekvwev55duxr" path="res://icon.svg" id="2_xhyh1"]
 [ext_resource type="Script" uid="uid://gs3lxdcpv1aq" path="res://character/performer_drop_area.gd" id="3_qfa3w"]
 [ext_resource type="Script" uid="uid://c8ho2klya0kpk" path="res://character/performer_instrument_button.gd" id="4_pcv7w"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_g7b7a"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("2_xhyh1")
-}],
-"loop": 1,
-"name": &"idle",
-"speed": 5.0
-}]
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j1amf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qfa3w"]
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+shadow_color = Color(0, 0, 0, 1)
+shadow_size = 26
 
 [node name="Performer" type="Control" unique_id=147621340 groups=["song_screen"]]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_l66jg")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2023492979]
-position = Vector2(0, -56)
-scale = Vector2(1, 1.875)
-sprite_frames = SubResource("SpriteFrames_g7b7a")
-animation = &"idle"
-
 [node name="DropArea" type="Control" parent="." unique_id=809488676]
 anchors_preset = 0
-offset_left = -64.0
-offset_top = -176.0
-offset_right = 64.0
-offset_bottom = 128.0
+offset_left = -96.0
+offset_top = -100.0
+offset_right = 96.0
+offset_bottom = 96.0
 script = ExtResource("3_qfa3w")
 
 [node name="button" type="Control" parent="DropArea" unique_id=1788155761]
@@ -61,3 +51,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_j1amf")
 script = ExtResource("4_pcv7w")
+
+[node name="CharacterCircle" type="Panel" parent="." unique_id=166669475]
+layout_mode = 0
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 100.0
+offset_bottom = 100.0
+pivot_offset_ratio = Vector2(0, 0.091)
+theme_override_styles/panel = SubResource("StyleBoxFlat_qfa3w")
