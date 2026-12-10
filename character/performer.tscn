@@ -4,8 +4,6 @@
 [ext_resource type="Script" uid="uid://gs3lxdcpv1aq" path="res://character/performer_drop_area.gd" id="3_qfa3w"]
 [ext_resource type="Script" uid="uid://c8ho2klya0kpk" path="res://character/performer_instrument_button.gd" id="4_pcv7w"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j1amf"]
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qfa3w"]
 border_width_left = 2
 border_width_top = 2
@@ -18,10 +16,21 @@ corner_radius_bottom_left = 100
 shadow_color = Color(0, 0, 0, 1)
 shadow_size = 30
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j1amf"]
+
 [node name="Performer" type="Control" unique_id=147621340 groups=["song_screen"]]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_l66jg")
+
+[node name="CharacterCircle" type="Panel" parent="." unique_id=166669475]
+layout_mode = 0
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 100.0
+offset_bottom = 100.0
+pivot_offset_ratio = Vector2(0, 0.091)
+theme_override_styles/panel = SubResource("StyleBoxFlat_qfa3w")
 
 [node name="DropArea" type="Control" parent="." unique_id=809488676]
 anchors_preset = 0
@@ -54,13 +63,5 @@ offset_bottom = 35.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_j1amf")
+text = " "
 script = ExtResource("4_pcv7w")
-
-[node name="CharacterCircle" type="Panel" parent="." unique_id=166669475]
-layout_mode = 0
-offset_left = -100.0
-offset_top = -100.0
-offset_right = 100.0
-offset_bottom = 100.0
-pivot_offset_ratio = Vector2(0, 0.091)
-theme_override_styles/panel = SubResource("StyleBoxFlat_qfa3w")
