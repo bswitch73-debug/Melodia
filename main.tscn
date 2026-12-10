@@ -178,7 +178,7 @@ horizontal_scroll_mode = 0
 [node name="GridContainer" type="GridContainer" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer" unique_id=319798012]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_override_constants/h_separation = 9
 theme_override_constants/v_separation = 19
 
