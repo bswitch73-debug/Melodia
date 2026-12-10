@@ -9,8 +9,8 @@ extends CanvasLayer
 @onready var SettingsContainer: Container = $screen/HBoxContainer/SettingsContainer
 @onready var CreditsContainer: Container = $screen/HBoxContainer/CreditsContainer
 
-@onready var song_grid: GridContainer = $screen/HBoxContainer/PlayContainer/GridContainer
-@onready var example_button: Button = $screen/HBoxContainer/PlayContainer/GridContainer/ExampleButton
+@onready var song_grid: GridContainer = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/GridContainer
+@onready var example_button: Button = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/GridContainer/ExampleButton
 
 
 # --------------------------------------------------

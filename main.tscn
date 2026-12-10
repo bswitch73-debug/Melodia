@@ -1,7 +1,84 @@
 [gd_scene format=3 uid="uid://bki0eagwfe36x"]
 
 [ext_resource type="Script" uid="uid://1adyhddofx6" path="res://main.gd" id="1_0xm2m"]
-[ext_resource type="Texture2D" uid="uid://cekvwev55duxr" path="res://icon.svg" id="2_0xm2m"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6qx4q"]
+bg_color = Color(0.9439979, 0.7434741, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.81078494, 0.6376453, 0, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.7484566, 0.5877812, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0xm2m"]
+bg_color = Color(0, 0, 1, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(3.946722e-06, 0, 0.8156694, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(4.7168137e-06, 3.85046e-07, 0.8496072, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
+bg_color = Color(0, 1, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(7.2677435e-06, 0.8172863, 3.85046e-07, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(5.9200825e-06, 0.76009023, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
+bg_color = Color(0, 1, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(7.2677435e-06, 0.8172863, 3.85046e-07, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(5.9200825e-06, 0.76009023, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lquwl"]
+bg_color = Color(0, 1, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(7.2677435e-06, 0.8172863, 3.85046e-07, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(5.9200825e-06, 0.76009023, 0, 1)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g7b7a"]
+bg_color = Color(0, 0, 0, 0.6745098)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.20392157, 0.20392157, 0.20392157, 0.61960787)
 
 [node name="main" type="CanvasLayer" unique_id=1643942627]
 script = ExtResource("1_0xm2m")
@@ -16,6 +93,15 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="Background" type="ColorRect" parent="screen" unique_id=1132140698]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.89899, 0.9675589, 1)
 
 [node name="HBoxContainer" type="HBoxContainer" parent="screen" unique_id=1633453250]
 layout_mode = 1
@@ -33,57 +119,104 @@ grow_vertical = 2
 custom_minimum_size = Vector2(400, 0)
 custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 29
 alignment = 1
 
 [node name="PlayButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=934351619]
-custom_maximum_size = Vector2(350, -1)
+custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBoxFlat_6qx4q")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_6qx4q")
+theme_override_styles/hover = SubResource("StyleBoxFlat_6qx4q")
 text = "PLAY"
 
 [node name="SettingsButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=1546184951]
-custom_maximum_size = Vector2(350, -1)
+custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBoxFlat_0xm2m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_0xm2m")
+theme_override_styles/hover = SubResource("StyleBoxFlat_0xm2m")
 text = "SETTINGS"
 
 [node name="CreditsButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=881126485]
-custom_maximum_size = Vector2(350, -1)
+custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBoxFlat_h2yge")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1bvp3")
+theme_override_styles/hover = SubResource("StyleBoxFlat_lquwl")
 text = "CREDITS"
 
 [node name="PlayContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=1889563719]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_left = 25
 
-[node name="GridContainer" type="GridContainer" parent="screen/HBoxContainer/PlayContainer" unique_id=319798012]
+[node name="Panel" type="Panel" parent="screen/HBoxContainer/PlayContainer" unique_id=454945776]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_g7b7a")
+
+[node name="MarginContainer" type="MarginContainer" parent="screen/HBoxContainer/PlayContainer/Panel" unique_id=201055453]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="VScrollBar" type="VScrollBar" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer" unique_id=684041728]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+page = 10.0
+rounded = true
+
+[node name="GridContainer" type="GridContainer" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer" unique_id=319798012]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/h_separation = 30
+theme_override_constants/h_separation = 9
 theme_override_constants/v_separation = 19
-columns = 4
+columns = 3
 
-[node name="ExampleButton" type="Button" parent="screen/HBoxContainer/PlayContainer/GridContainer" unique_id=1015736481]
-visible = false
+[node name="ExampleButton" type="Button" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/GridContainer" unique_id=1015736481]
+custom_minimum_size = Vector2(240, 250)
+custom_maximum_size = Vector2(300, 250)
 layout_mode = 2
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 36
 text = "Tropical"
-icon = ExtResource("2_0xm2m")
-icon_alignment = 1
-vertical_icon_alignment = 0
+
+[node name="ExampleButton2" type="Button" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/GridContainer" unique_id=746438406]
+custom_minimum_size = Vector2(240, 250)
+custom_maximum_size = Vector2(300, 250)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Tropical"
+
+[node name="ExampleButton3" type="Button" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/GridContainer" unique_id=1155453324]
+custom_minimum_size = Vector2(240, 250)
+custom_maximum_size = Vector2(300, 250)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Tropical"
 
 [node name="SettingsContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=286779610]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_left = 25
 
 [node name="CreditsContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=2113200082]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_left = 25
 
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
