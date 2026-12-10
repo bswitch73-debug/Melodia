@@ -78,6 +78,9 @@ func _ready() -> void:
 
 	prepare_instrument_buttons()
 
+	# Give the buttons random colours.
+	set_colors()
+
 	# The song does not start automatically.
 
 
@@ -85,29 +88,70 @@ func _ready() -> void:
 
 func load_song() -> void:
 
-	# Get the selected song path from Global.
 	var selected_song_path: String = Global.selected_song_path
 
 	if selected_song_path.is_empty():
 		push_error("No song path was selected from the Main screen.")
 		return
 
-	# Load the selected resource.
 	var loaded_song = load(selected_song_path)
 
 	if loaded_song == null:
 		push_error("Could not load song: " + selected_song_path)
 		return
 
-	# Check that the resource is a ChirpEvent.
 	if not loaded_song is ChirpEvent:
 		push_error("Selected resource is not a ChirpEvent: " + selected_song_path)
 		return
 
-	# Store the loaded song.
 	song_event = loaded_song as ChirpEvent
 
 	print("Successfully loaded song: ", selected_song_path)
+
+
+# Random button colours
+
+func set_colors() -> void:
+
+	var color_palette: Array[Color] = [
+		Color("#9B59B6"), # Purple
+		Color("#3498DB"), # Blue
+		Color("#2ECC71"), # Green
+		Color("#E67E22"), # Orange
+		Color("#E84393"), # Pink
+		Color("#1ABC9C"), # Turquoise
+		Color("#F1C40F"), # Yellow
+		Color("#E74C3C")  # Red
+	]
+
+	for button in instrument_buttons:
+
+		var base_color: Color = color_palette.pick_random()
+
+		var dark_color: Color = base_color.darkened(0.30)
+
+		var normal_style := button.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+		var hover_style := button.get_theme_stylebox("hover").duplicate() as StyleBoxFlat
+		var pressed_style := button.get_theme_stylebox("pressed").duplicate() as StyleBoxFlat
+
+		# Normal style.
+		normal_style.bg_color = base_color
+		normal_style.border_color = dark_color
+		normal_style.shadow_color = dark_color
+
+		# Hover style.
+		hover_style.bg_color = base_color.lightened(0.15)
+		hover_style.border_color = dark_color
+		hover_style.shadow_color = dark_color
+
+		# Pressed style.
+		pressed_style.bg_color = base_color.darkened(0.15)
+		pressed_style.border_color = dark_color
+		pressed_style.shadow_color = dark_color
+
+		button.add_theme_stylebox_override("normal", normal_style)
+		button.add_theme_stylebox_override("hover", hover_style)
+		button.add_theme_stylebox_override("pressed", pressed_style)
 
 
 # Song playback
@@ -234,13 +278,9 @@ func discover_instruments(event: ChirpEvent) -> void:
 
 		instruments.append(info)
 
-		# Register sound names.
-
 		for sound_name in sound_names:
 
 			register_instrument_name(sound_name, info)
-
-		# Register programmer key.
 
 		if not instrument.programmer_key.is_empty():
 
@@ -249,13 +289,9 @@ func discover_instruments(event: ChirpEvent) -> void:
 				info
 			)
 
-		# Register display name.
-
 		var display_name := get_instrument_name(instrument, index)
 
 		register_instrument_name(display_name, info)
-
-		# Remember original volume.
 
 		instrument_volumes[instrument.get_instance_id()] = instrument.volume_db
 
@@ -456,8 +492,6 @@ func assign_to_performer(
 
 	var instrument_id := instrument.get_instance_id()
 
-	# Don't assign the same instrument twice.
-
 	if performer.assigned_instrument == instrument:
 		return
 
@@ -494,9 +528,12 @@ func assign_to_performer(
 
 	performer.assign_instrument(instrument_name, instrument)
 
-	requested_instruments[instrument_id] = true
+	for button in instrument_buttons:
+		if str(button.get_meta("instrument_name", "")) == instrument_name:
+			performer.copy_instrument_style(button)
+			break
 
-	# Hide the instrument from the tray.
+	requested_instruments[instrument_id] = true
 
 	set_instrument_button_visible(instrument_name, false)
 
@@ -507,8 +544,6 @@ func assign_to_performer(
 		start_song()
 
 	else:
-
-		# If it was already active, update the new performer's animation.
 
 		if active_instruments.get(instrument_id, false):
 
@@ -557,13 +592,8 @@ func _on_timeline_beat(
 	_time_signature: Vector2i
 ) -> void:
 
-	# Only activate on the first beat of qualifying bars.
-
 	if beat != 1:
 		return
-
-	# Chirp bars start at 1.
-	# Qualifying bars are 1, 3, 5, 7, 9...
 
 	if (bar - 1) % QUANTIZE_EVERY_BARS != 0:
 		return
@@ -596,8 +626,6 @@ func activate_requested_instruments() -> void:
 			active_instruments[instrument_id] = true
 
 			unmute_instrument(instrument)
-
-			# Activate the matching performer animation.
 
 			for performer in performers:
 
@@ -695,8 +723,6 @@ func remove_from_performer(
 	if not performer.has_instrument():
 		return
 
-	# Make sure we only remove the instrument that was dragged.
-
 	if not expected_instrument_name.is_empty():
 
 		if performer.assigned_instrument_name != expected_instrument_name:
@@ -775,5 +801,11 @@ func set_performer_idle(performer: MelodiaPerformer) -> void:
 
 		performer.set_meta("requested_animation", "idle")
 
+
+# Back button
+
 func _on_back_button_pressed() -> void:
+
+	stop_song()
+
 	get_tree().change_scene_to_file("res://main.tscn")

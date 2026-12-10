@@ -18,13 +18,16 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	if dragged_instrument_name.is_empty():
 		return null
 
-	# Preview only this assigned instrument button.
 	var preview := Button.new()
+
 	preview.text = text
 	preview.icon = icon
 	preview.theme = theme
 	preview.custom_minimum_size = size
 	preview.size = size
+
+	copy_button_styles(self, preview)
+
 	preview.disabled = true
 	preview.focus_mode = Control.FOCUS_NONE
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -38,6 +41,17 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	}
 
 
+func copy_button_styles(source: Button, target: Button) -> void:
+	for style_name in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style := source.get_theme_stylebox(style_name)
+
+		if style != null:
+			target.add_theme_stylebox_override(
+				style_name,
+				style.duplicate()
+			)
+
+
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_DRAG_END:
 		return
@@ -48,7 +62,6 @@ func _notification(what: int) -> void:
 	var dragged_name := dragged_instrument_name
 	dragged_instrument_name = ""
 
-	# Keep the instrument if it was successfully dropped.
 	if get_viewport().gui_is_drag_successful():
 		return
 
