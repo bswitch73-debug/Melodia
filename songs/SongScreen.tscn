@@ -2,7 +2,11 @@
 
 [ext_resource type="PackedScene" uid="uid://dnoiyaaycebv8" path="res://character/performer.tscn" id="1_qld7m"]
 [ext_resource type="Script" uid="uid://dor18gvw6gg1" path="res://songs/song_screen.gd" id="1_xh2if"]
+[ext_resource type="Texture2D" uid="uid://fs3dtlsbfdie" path="res://file_0000000099d8820b9d1ead4595ffe50f.png" id="2_rlw8a"]
 [ext_resource type="Script" uid="uid://k6vx25uhbftw" path="res://songs/instrument_drag_button.gd" id="3_upgea"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_g7b7a"]
+diffuse_texture = ExtResource("2_rlw8a")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rlw8a"]
 bg_color = Color(0.94509804, 0, 0, 1)
@@ -113,6 +117,17 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xh2if")
 
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1881313514]
+layer = -1
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer" unique_id=1537080027]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_g7b7a")
+
 [node name="MainLayout" type="VBoxContainer" parent="." unique_id=1874148650]
 layout_mode = 1
 anchors_preset = 15
@@ -131,15 +146,20 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="MarginContainer" type="MarginContainer" parent="MainLayout/Control2" unique_id=1744934548]
-layout_mode = 0
-offset_top = 240.0
-offset_right = 1296.0
-offset_bottom = 576.0
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -100.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_vertical = 3
 
 [node name="PerformerArea" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer" unique_id=441212092]
 layout_mode = 2
-theme_override_constants/separation = 244
+theme_override_constants/separation = 50
 alignment = 1
 
 [node name="Performer" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=670882262 instance=ExtResource("1_qld7m")]
@@ -181,6 +201,12 @@ alignment = 1
 [node name="Button" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=643010380]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
@@ -189,6 +215,12 @@ script = ExtResource("3_upgea")
 [node name="Button2" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=982271787]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
@@ -197,6 +229,12 @@ script = ExtResource("3_upgea")
 [node name="Button3" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=1759190977]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
@@ -205,6 +243,12 @@ script = ExtResource("3_upgea")
 [node name="Button4" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=149192391]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
@@ -213,6 +257,12 @@ script = ExtResource("3_upgea")
 [node name="Button5" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid" unique_id=1429705566]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_rlw8a")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_d1hpn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
@@ -228,41 +278,76 @@ alignment = 1
 [node name="Button" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=2080317953]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
 script = ExtResource("3_upgea")
 
 [node name="Button2" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=2058733927]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
 script = ExtResource("3_upgea")
 
 [node name="Button3" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=533085468]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
 script = ExtResource("3_upgea")
 
 [node name="Button4" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=815377406]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
 script = ExtResource("3_upgea")
 
 [node name="Button5" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2" unique_id=256534874]
 custom_minimum_size = Vector2(110, 70)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
 script = ExtResource("3_upgea")
 
 [node name="BackButton" type="Button" parent="MainLayout/MarginContainer" unique_id=2064562148]

@@ -1,3 +1,4 @@
+
 [gd_scene format=3 uid="uid://dnoiyaaycebv8"]
 
 [ext_resource type="Script" uid="uid://cmfkypwefxj21" path="res://character/performer.gd" id="1_l66jg"]
@@ -19,24 +20,27 @@ shadow_size = 30
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j1amf"]
 
 [node name="Performer" type="Control" unique_id=147621340 groups=["song_screen"]]
+custom_minimum_size = Vector2(200, 200)
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_l66jg")
 
 [node name="CharacterCircle" type="Panel" parent="." unique_id=166669475]
 layout_mode = 0
-offset_left = -100.0
-offset_top = -100.0
-offset_right = 100.0
-offset_bottom = 100.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 200.0
+offset_bottom = 200.0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_qfa3w")
 
 [node name="DropArea" type="Control" parent="." unique_id=809488676]
-anchors_preset = 0
-offset_left = -96.0
-offset_top = -100.0
-offset_right = 104.0
-offset_bottom = 100.0
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 200.0
+offset_bottom = 200.0
+mouse_filter = 1
 script = ExtResource("3_qfa3w")
 
 [node name="button" type="Control" parent="DropArea" unique_id=1788155761]
@@ -47,6 +51,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Button" type="Button" parent="DropArea/button" unique_id=494961347]
 custom_minimum_size = Vector2(110, 70)

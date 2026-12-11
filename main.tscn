@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bki0eagwfe36x"]
 
 [ext_resource type="Script" uid="uid://1adyhddofx6" path="res://main.gd" id="1_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://fs3dtlsbfdie" path="res://file_0000000099d8820b9d1ead4595ffe50f.png" id="2_0xm2m"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6qx4q"]
 bg_color = Color(0.9439979, 0.7434741, 0, 1)
@@ -94,14 +95,14 @@ grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Background" type="ColorRect" parent="screen" unique_id=1132140698]
+[node name="Background" type="TextureRect" parent="screen" unique_id=1036038884]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0.89899, 0.9675589, 1)
+texture = ExtResource("2_0xm2m")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="screen" unique_id=1633453250]
 layout_mode = 1
