@@ -609,14 +609,14 @@ func assign_to_performer(
 
 func set_instrument_button_visible(
 	instrument_name: String,
-	is_visible: bool
+	should_be_visible: bool
 ) -> void:
 
 	for button in instrument_buttons:
 
 		if str(button.get_meta("instrument_name", "")) == instrument_name:
 
-			button.visible = is_visible
+			button.visible = should_be_visible
 
 
 # Check requested instruments
@@ -799,24 +799,24 @@ func remove_from_performer(
 
 func get_animation_for_instrument(instrument_name: String) -> String:
 
-	var name := instrument_name.to_lower()
+	var instrument_lowercase := instrument_name.to_lower()
 
-	if "piano" in name:
+	if "piano" in instrument_lowercase:
 		return "piano_play"
 
-	if "kick" in name or "drum" in name:
+	if "kick" in instrument_lowercase or "drum" in instrument_lowercase:
 		return "drum_play"
 
-	if "perc" in name:
+	if "perc" in instrument_lowercase:
 		return "percussion_play"
 
 	if "bass" in name:
 		return "bass_play"
 
-	if "harp" in name:
+	if "harp" in instrument_lowercase:
 		return "harp_play"
 
-	if "choir" in name:
+	if "choir" in instrument_lowercase:
 		return "sing"
 
 	return "idle"
@@ -824,14 +824,16 @@ func get_animation_for_instrument(instrument_name: String) -> String:
 
 # Performer animation communication
 
+# Performer animation communication
+
 func set_performer_animation(
-	performer: MelodiaPerformer,
-	instrument_name: String
+	_performer: MelodiaPerformer,
+	_instrument_name: String
 ) -> void:
 	pass
 
 
-func set_performer_idle(performer: MelodiaPerformer) -> void:
+func set_performer_idle(_performer: MelodiaPerformer) -> void:
 	pass
 
 

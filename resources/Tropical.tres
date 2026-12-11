@@ -14,14 +14,6 @@
 [ext_resource type="AudioStream" uid="uid://boash4vtc1sos" path="res://audio/Edwan_Permich_Tropical/grand piano.mp3" id="8_82sd5"]
 [ext_resource type="AudioStream" uid="uid://bxpduosr3dr8i" path="res://audio/Edwan_Permich_Tropical/noise.mp3" id="9_ces8t"]
 
-[sub_resource type="Resource" id="Resource_kwe6i"]
-script = ExtResource("1_lib17")
-source = 1
-target = 3
-effect_property = "buffer_length"
-value_range = Vector2(0.01, 10)
-points = PackedVector2Array(0, 0.1)
-
 [sub_resource type="AudioEffectCapture" id="AudioEffectCapture_kwe6i"]
 
 [sub_resource type="AudioEffectCapture" id="AudioEffectCapture_0m4no"]
@@ -80,7 +72,6 @@ end = 17.464333
 script = ExtResource("6_eswfn")
 instruments = Array[ExtResource("2_vrmao")]([SubResource("Resource_vrmao"), SubResource("Resource_0tmbw"), SubResource("Resource_1pmgw"), SubResource("Resource_6hlcm"), SubResource("Resource_ccglm"), SubResource("Resource_82sd5"), SubResource("Resource_ces8t")])
 sheet_mode = 2
-automations = Array[ExtResource("1_lib17")]([SubResource("Resource_kwe6i")])
 effects = Array[AudioEffect]([SubResource("AudioEffectCapture_kwe6i"), SubResource("AudioEffectCapture_0m4no")])
 markers = Array[ExtResource("3_0tmbw")]([SubResource("Resource_eswfn"), SubResource("Resource_vhbaq")])
 metadata/_custom_type_script = "uid://ctg6uoo86vonq"
