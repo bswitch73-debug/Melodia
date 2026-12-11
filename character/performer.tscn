@@ -29,18 +29,18 @@ offset_left = -100.0
 offset_top = -100.0
 offset_right = 100.0
 offset_bottom = 100.0
-pivot_offset_ratio = Vector2(0, 0.091)
 theme_override_styles/panel = SubResource("StyleBoxFlat_qfa3w")
 
 [node name="DropArea" type="Control" parent="." unique_id=809488676]
 anchors_preset = 0
 offset_left = -96.0
 offset_top = -100.0
-offset_right = 96.0
-offset_bottom = 96.0
+offset_right = 104.0
+offset_bottom = 100.0
 script = ExtResource("3_qfa3w")
 
 [node name="button" type="Control" parent="DropArea" unique_id=1788155761]
+z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
