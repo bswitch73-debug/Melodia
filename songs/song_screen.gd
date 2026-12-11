@@ -73,6 +73,10 @@ func _ready() -> void:
 	song_playback.timeline_beat.connect(_on_timeline_beat)
 
 	discover_instruments(song_event)
+	
+	for info in instruments:
+		var instrument: ChirpInstrument = info["instrument"]
+		Chirp.create_instrument_capture(instrument)
 
 	prepare_performers()
 
@@ -179,6 +183,18 @@ func set_colors() -> void:
 		button.add_theme_stylebox_override("hover", hover_style)
 		button.add_theme_stylebox_override("pressed", pressed_style)
 
+func _process(_delta: float) -> void:
+	for info in instruments:
+		var instrument: ChirpInstrument = info["instrument"]
+
+		var audio_level := Chirp.get_instrument_audio_level(
+			instrument
+		)
+
+		for performer in performers:
+			if performer.assigned_instrument == instrument:
+				performer.set_audio_level(audio_level)
+				break
 
 # Song playback
 
@@ -204,6 +220,9 @@ func stop_song() -> void:
 
 	if song_playback != null:
 		song_playback.stop(false)
+	
+	for performer in performers:
+		performer.set_audio_level(0.0)
 
 	# Cancel volume animations.
 
@@ -252,6 +271,8 @@ func _exit_tree() -> void:
 			instrument_id,
 			0.0
 		)
+	
+	Chirp.remove_instrument_captures()
 
 
 # Instrument discovery

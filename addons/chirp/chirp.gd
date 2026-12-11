@@ -51,7 +51,7 @@ var _in_real_time := false # inside _process(): time is real, so timelines can f
 var _warned := {}
 var _muted := {} # ChirpInstrument -> true (auditioning)
 var _soloed := {} # ChirpInstrument -> true (auditioning)
-
+var _melodia_captures: Dictionary = {}
 
 ## Seconds between Chirp mixing a sound and it being heard: the driver's output latency plus
 ## [member latency_offset].
@@ -173,6 +173,108 @@ func get_stats() -> Dictionary:
 		snapshots = snapshots,
 		parameters = values,
 	}
+
+
+func create_instrument_capture(instrument: ChirpInstrument) -> void:
+	if instrument == null:
+		return
+
+	var instrument_id := instrument.get_instance_id()
+
+	if _melodia_captures.has(instrument_id):
+		return
+
+	var bus_name := StringName("MelodiaCapture_%d" % instrument_id)
+
+	AudioServer.add_bus()
+	var bus_index := AudioServer.bus_count - 1
+
+	AudioServer.set_bus_name(bus_index, bus_name)
+	AudioServer.set_bus_send(bus_index, &"Master")
+
+	var capture := AudioEffectCapture.new()
+	capture.buffer_length = 0.1
+
+	AudioServer.add_bus_effect(bus_index, capture)
+
+	_melodia_captures[instrument_id] = {
+		"bus": bus_name,
+		"capture": capture
+	}
+
+
+func get_instrument_capture_bus(
+	instrument: ChirpInstrument,
+	output_bus: StringName
+) -> StringName:
+	if instrument == null:
+		return output_bus
+
+	create_instrument_capture(instrument)
+
+	var instrument_id := instrument.get_instance_id()
+	var info: Dictionary = _melodia_captures[instrument_id]
+
+	var bus_name: StringName = info["bus"]
+	var bus_index := AudioServer.get_bus_index(bus_name)
+
+	if bus_index >= 0:
+		AudioServer.set_bus_send(bus_index, output_bus)
+
+	return bus_name
+
+
+func get_instrument_audio_level(instrument: ChirpInstrument) -> float:
+	if instrument == null:
+		return 0.0
+
+	var instrument_id := instrument.get_instance_id()
+
+	if not _melodia_captures.has(instrument_id):
+		return 0.0
+
+	var info: Dictionary = _melodia_captures[instrument_id]
+	var capture: AudioEffectCapture = info["capture"]
+
+	var frames := capture.get_frames_available()
+
+	if frames <= 0:
+		return 0.0
+
+	var samples := capture.get_buffer(frames)
+
+	if samples.is_empty():
+		return 0.0
+
+	var total := 0.0
+
+	for sample in samples:
+		total += sample.x * sample.x
+		total += sample.y * sample.y
+
+	var rms := sqrt(total / (samples.size() * 2.0))
+
+	return clampf(rms * 5.0, 0.0, 1.0)
+
+
+func remove_instrument_captures() -> void:
+	var bus_names: Array[StringName] = []
+
+	for info in _melodia_captures.values():
+		bus_names.append(info["bus"])
+
+	bus_names.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			return AudioServer.get_bus_index(a) > AudioServer.get_bus_index(b)
+	)
+
+	for bus_name in bus_names:
+		var bus_index := AudioServer.get_bus_index(bus_name)
+
+		if bus_index >= 0:
+			AudioServer.remove_bus(bus_index)
+
+	_melodia_captures.clear()
 
 
 func _exit_tree() -> void:

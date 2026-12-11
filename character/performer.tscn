@@ -1,4 +1,3 @@
-
 [gd_scene format=3 uid="uid://dnoiyaaycebv8"]
 
 [ext_resource type="Script" uid="uid://cmfkypwefxj21" path="res://character/performer.gd" id="1_l66jg"]
@@ -27,17 +26,13 @@ script = ExtResource("1_l66jg")
 
 [node name="CharacterCircle" type="Panel" parent="." unique_id=166669475]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 200.0
 offset_bottom = 200.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_qfa3w")
 
 [node name="DropArea" type="Control" parent="." unique_id=809488676]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
+anchors_preset = 0
 offset_right = 200.0
 offset_bottom = 200.0
 mouse_filter = 1

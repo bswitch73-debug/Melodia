@@ -1023,7 +1023,10 @@ func _start_player(voice: Voice, offset: float, stream: AudioStream) -> bool:
 			offset = fposmod(offset, stream.get_length())
 	if offset > 0.0 and stream.get_length() > 0.0 and offset >= stream.get_length():
 		return false
-	var player = _new_player(stream)
+	var capture_bus: StringName = _chirp.get_instrument_capture_bus(
+	voice.instrument,
+	_output_bus())
+	var player = _new_player(stream, capture_bus)
 	voice.player = player
 	_voices.append(voice)
 	_apply(voice, _automation(ChirpAutomation.Target.VOLUME), _automation(ChirpAutomation.Target.PITCH))
@@ -1035,33 +1038,62 @@ func _start_player(voice: Voice, offset: float, stream: AudioStream) -> bool:
 
 
 ## A player of the right kind for this instance (plain, 2D or 3D), on its bus, in the tree.
-func _new_player(stream: AudioStream) -> Node:
-	var player # AudioStreamPlayer, AudioStreamPlayer2D or AudioStreamPlayer3D
+
+func _new_player(
+	stream: AudioStream,
+	output_bus: StringName = &""
+) -> Node:
+	var player
+
 	match _spatial:
 		Spatial.SPATIAL_2D:
 			var player_2d := AudioStreamPlayer2D.new()
+
 			if _uses_rolloff():
-				# Chirp applies the roll-off itself; keep Godot's attenuation out of the way.
 				player_2d.max_distance = ROLLOFF_FAR
 				player_2d.attenuation = 1.0
 			else:
-				player_2d.max_distance = _attenuation.get("max_distance", _event.max_distance_2d)
-				player_2d.attenuation = _attenuation.get("attenuation", _event.attenuation_2d)
+				player_2d.max_distance = _attenuation.get(
+					"max_distance",
+					_event.max_distance_2d
+				)
+				player_2d.attenuation = _attenuation.get(
+					"attenuation",
+					_event.attenuation_2d
+				)
+
 			player = player_2d
+
 		Spatial.SPATIAL_3D:
 			var player_3d := AudioStreamPlayer3D.new()
+
 			if _uses_rolloff():
 				player_3d.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 				player_3d.max_distance = 0.0
 			else:
-				player_3d.unit_size = _attenuation.get("unit_size", _event.unit_size_3d)
-				player_3d.max_distance = _attenuation.get("max_distance", _event.max_distance_3d)
+				player_3d.unit_size = _attenuation.get(
+					"unit_size",
+					_event.unit_size_3d
+				)
+				player_3d.max_distance = _attenuation.get(
+					"max_distance",
+					_event.max_distance_3d
+				)
+
 			player = player_3d
+
 		_:
 			player = AudioStreamPlayer.new()
+
 	player.stream = stream
-	player.bus = _output_bus()
+
+	if output_bus.is_empty():
+		player.bus = _output_bus()
+	else:
+		player.bus = output_bus
+
 	_chirp._voice_root.add_child(player)
+
 	return player
 
 
@@ -1243,7 +1275,10 @@ func _spawn(voice: Voice) -> void:
 	sound.pitch = pow(2.0, randf_range(-instrument.random_pitch_semitones, instrument.random_pitch_semitones) / 12.0)
 	sound.offset = _scatter_offset(instrument)
 	sound.stream = stream
-	sound.player = _new_player(stream)
+	var capture_bus: StringName = _chirp.get_instrument_capture_bus(
+	instrument,
+	_output_bus())
+	sound.player = _new_player(stream, capture_bus)
 	voice.scattered.append(sound)
 	voice.spawned += 1
 	_apply(voice, _automation(ChirpAutomation.Target.VOLUME), _automation(ChirpAutomation.Target.PITCH))
@@ -1290,7 +1325,10 @@ func _start_child(voice: Voice, offset: float) -> bool:
 	elif _position != null:
 		child.set_position(_position)
 	child._attenuation = _attenuation
-	child._send_to = _output_bus() # nested events play into this event's effects
+	var capture_bus: StringName = _chirp.get_instrument_capture_bus(
+	voice.instrument,
+	_output_bus())
+	child._send_to = capture_bus
 	child._programmer_sounds = _programmer_sounds
 	child._parent_id = get_instance_id()
 	child.programmer_sound_requested.connect(programmer_sound_requested.emit)
