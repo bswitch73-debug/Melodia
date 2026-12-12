@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://1adyhddofx6" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="Texture2D" uid="uid://fs3dtlsbfdie" path="res://file_0000000099d8820b9d1ead4595ffe50f.png" id="2_0xm2m"]
 [ext_resource type="Texture2D" uid="uid://b8ffmyvofe1ik" path="res://Untitled2_20261212200612.png" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://ltja442p6jcs" path="res://rate.gd" id="4_1bvp3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6qx4q"]
 bg_color = Color(0.9439979, 0.7434741, 0, 1)
@@ -283,6 +284,7 @@ offset_bottom = 216.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_gyc6d")
+script = ExtResource("4_1bvp3")
 
 [node name="MarginContainer" type="MarginContainer" parent="rate" unique_id=1115240717]
 layout_mode = 1
@@ -433,3 +435,8 @@ text = "SEND"
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/community" to="." method="_on_community_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/LikeButton" to="." method="_on_like_button_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/DislikeButton" to="." method="_on_dislike_button_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer/cancel" to="." method="_on_cancel_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer/send" to="." method="_on_send_pressed"]

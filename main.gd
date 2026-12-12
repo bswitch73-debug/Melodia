@@ -288,3 +288,23 @@ func _on_credits_button_pressed() -> void:
 	PlayContainer.hide()
 	SettingsContainer.hide()
 	CreditsContainer.show()
+
+
+func _on_cancel_pressed() -> void:
+	pass # Replace with function body.
+
+
+func _on_send_pressed() -> void:
+	pass # Replace with function body.
+
+
+func _on_like_button_pressed() -> void:
+	pass # Replace with function body.
+
+
+func _on_dislike_button_pressed() -> void:
+	pass # Replace with function body.
+
+
+func _on_community_pressed() -> void:
+	pass # Replace with function body.
