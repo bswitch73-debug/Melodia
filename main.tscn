@@ -347,6 +347,19 @@ offset_transform_scale = Vector2(7.575, 7.575)
 offset_transform_pivot = Vector2(-27.782, 0)
 color = Color(1, 1, 1, 0.11372549)
 
+[node name="likes" type="Label" parent="rate/MarginContainer/VBoxContainer/like/LikeButton/ColorRect" unique_id=523598883]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_bottom = 23.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "0"
+horizontal_alignment = 2
+
 [node name="DislikeButton" type="TextureButton" parent="rate/MarginContainer/VBoxContainer/like" unique_id=215094280]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
@@ -372,6 +385,19 @@ offset_transform_position = Vector2(717.233, 924.77)
 offset_transform_scale = Vector2(7.575, 7.575)
 offset_transform_pivot = Vector2(-27.782, 0)
 color = Color(1, 1, 1, 0.11372549)
+
+[node name="likes" type="Label" parent="rate/MarginContainer/VBoxContainer/like/DislikeButton/ColorRect" unique_id=1486470620]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -34.0
+offset_right = 40.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "0"
+horizontal_alignment = 2
 
 [node name="Button" type="Control" parent="rate/MarginContainer/VBoxContainer" unique_id=1900762481]
 custom_minimum_size = Vector2(0, 131.142)
@@ -435,8 +461,8 @@ text = "SEND"
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
-[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/community" to="." method="_on_community_pressed"]
-[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/LikeButton" to="." method="_on_like_button_pressed"]
-[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/DislikeButton" to="." method="_on_dislike_button_pressed"]
-[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer/cancel" to="." method="_on_cancel_pressed"]
-[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer/send" to="." method="_on_send_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/community" to="rate" method="_on_community_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/LikeButton" to="rate" method="_on_like_button_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/DislikeButton" to="rate" method="_on_dislike_button_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer/cancel" to="rate" method="_on_cancel_pressed"]
+[connection signal="pressed" from="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer/send" to="rate" method="_on_send_pressed"]
