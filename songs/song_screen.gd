@@ -15,7 +15,7 @@ var instruments_by_name: Dictionary = {}
 
 # Instrument playback
 
-const QUANTIZE_EVERY_BARS: int = 2
+const QUANTIZE_EVERY_BARS: int = 1
 
 var muted_volume: float = -80.0
 var volume_fade_duration: float = 0.20

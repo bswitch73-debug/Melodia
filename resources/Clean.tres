@@ -66,14 +66,15 @@ script = ExtResource("3_03kcg")
 kind = 1
 bpm = 127.0
 
-[sub_resource type="Resource" id="Resource_hdv2u"]
+[sub_resource type="Resource" id="Resource_2aajk"]
 script = ExtResource("3_03kcg")
 kind = 2
-end = 90.70865
+end = 90.70864583333334
+metadata/_custom_type_script = "uid://datf4o8lj1x7f"
 
 [resource]
 script = ExtResource("6_pt3k2")
 instruments = Array[ExtResource("2_hccrk")]([SubResource("Resource_rpeum"), SubResource("Resource_024ks"), SubResource("Resource_24vv1"), SubResource("Resource_h0h0x"), SubResource("Resource_b15lk"), SubResource("Resource_42k6h"), SubResource("Resource_emh30"), SubResource("Resource_56mxc"), SubResource("Resource_2emn8")])
 sheet_mode = 2
-markers = Array[ExtResource("3_03kcg")]([SubResource("Resource_pnn86"), SubResource("Resource_hdv2u")])
+markers = Array[ExtResource("3_03kcg")]([SubResource("Resource_pnn86"), SubResource("Resource_2aajk")])
 metadata/_custom_type_script = "uid://ctg6uoo86vonq"

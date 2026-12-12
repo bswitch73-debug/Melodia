@@ -93,18 +93,18 @@ shadow_color = Color(0.63566893, 0, 0, 1)
 shadow_size = 20
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upgea"]
-bg_color = Color(0.94509804, 0, 0, 1)
+bg_color = Color(0.8901961, 0.3529412, 1, 0.29411766)
 border_width_left = 6
 border_width_top = 6
 border_width_right = 6
 border_width_bottom = 6
-border_color = Color(0.67559224, 0, 0, 1)
+border_color = Color(0.8352941, 0, 0.96862745, 0.16078432)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
-shadow_color = Color(0.63566893, 0, 0, 1)
-shadow_size = 20
+shadow_color = Color(0.4771021, 0.00048342528, 0.5563661, 0.29411766)
+shadow_size = 34
 
 [node name="SongScreen" type="Control" unique_id=1035283638]
 layout_mode = 3
@@ -151,30 +151,75 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -100.0
-offset_bottom = 100.0
+offset_top = -201.0
+offset_bottom = 247.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 3
 
-[node name="PerformerArea" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer" unique_id=441212092]
+[node name="VBoxContainer" type="VBoxContainer" parent="MainLayout/Control2/MarginContainer" unique_id=504589805]
+layout_mode = 2
+theme_override_constants/separation = 49
+alignment = 1
+
+[node name="PerformerArea" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=441212092]
 layout_mode = 2
 theme_override_constants/separation = 50
 alignment = 1
 
-[node name="Performer" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=670882262 instance=ExtResource("1_qld7m")]
+[node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=670882262 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer2" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=147621340 instance=ExtResource("1_qld7m")]
+[node name="Performer2" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=147621340 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer3" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=2140067583 instance=ExtResource("1_qld7m")]
+[node name="Performer3" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=2140067583 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer4" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=1115867500 instance=ExtResource("1_qld7m")]
+[node name="Performer4" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=1115867500 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer5" parent="MainLayout/Control2/MarginContainer/PerformerArea" unique_id=1376862107 instance=ExtResource("1_qld7m")]
+[node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=1376862107 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="PerformerArea2" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=49645027]
+layout_mode = 2
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=201465300 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer2" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1474304918 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer3" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=322903617 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer4" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=237141458 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1973298038 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="PerformerArea3" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=1750592108]
+layout_mode = 2
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=787377659 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer2" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=2047338593 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer3" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=576669052 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer4" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1245394105 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1562126234 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="MainLayout" unique_id=540759459]
@@ -355,6 +400,10 @@ custom_minimum_size = Vector2(150, 80)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 35
 theme_override_styles/normal = SubResource("StyleBoxFlat_upgea")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_upgea")
