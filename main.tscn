@@ -92,23 +92,30 @@ border_color = Color(0.6657498, 0.6657498, 0.6657498, 1)
 shadow_color = Color(0.61072075, 0.6107208, 0.61072075, 0.6)
 shadow_size = 119
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xrv66"]
+bg_color = Color(0.6145043, 0.61450464, 0.6145043, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.37250575, 0.37250587, 0.3725056, 1)
+shadow_color = Color(0.3443096, 0.34430963, 0.34430957, 0.6)
+shadow_size = 11
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqkgv"]
 bg_color = Color(1, 1, 1, 0.5137255)
+shadow_color = Color(0.42010292, 0.42010286, 0.42010286, 0.6)
+shadow_size = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
 bg_color = Color(0.84705883, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_272bh"]
-bg_color = Color(0.84705883, 0, 0, 1)
+shadow_color = Color(0.35994077, 0.35994077, 0.35994074, 0.6)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5vw27"]
 bg_color = Color(0, 0.015686275, 1, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kek77"]
-bg_color = Color(0, 0.015686275, 1, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4c57u"]
-bg_color = Color(0, 0.015686275, 1, 1)
+shadow_color = Color(0.29790667, 0.29790667, 0.29790667, 0.6)
+shadow_size = 8
 
 [node name="main" type="CanvasLayer" unique_id=1643942627]
 script = ExtResource("1_0xm2m")
@@ -294,6 +301,17 @@ layout_mode = 2
 theme_override_constants/separation = 24
 alignment = 1
 
+[node name="community" type="Button" parent="rate/MarginContainer/VBoxContainer" unique_id=1380219135]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_xrv66")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_xrv66")
+theme_override_styles/hover = SubResource("StyleBoxFlat_xrv66")
+text = "community"
+
 [node name="like" type="HBoxContainer" parent="rate/MarginContainer/VBoxContainer" unique_id=571612282]
 custom_minimum_size = Vector2(0, 155.654)
 layout_mode = 2
@@ -374,6 +392,8 @@ theme_override_colors/search_result_color = Color(0, 0, 0, 1)
 theme_override_colors/caret_color = Color(0, 0, 0, 1)
 theme_override_colors/selection_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_hqkgv")
+theme_override_styles/focus = SubResource("StyleBoxFlat_hqkgv")
+theme_override_styles/read_only = SubResource("StyleBoxFlat_hqkgv")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="rate/MarginContainer/VBoxContainer/Button/comment" unique_id=1178162315]
 layout_mode = 2
@@ -392,7 +412,7 @@ theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 35
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_7mycd")
-theme_override_styles/hover = SubResource("StyleBoxFlat_272bh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_7mycd")
 text = "CANCEL "
 
 [node name="send" type="Button" parent="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer" unique_id=57283205]
@@ -406,8 +426,8 @@ theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
 theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 35
 theme_override_styles/normal = SubResource("StyleBoxFlat_5vw27")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_kek77")
-theme_override_styles/hover = SubResource("StyleBoxFlat_4c57u")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_5vw27")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "SEND"
 
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
