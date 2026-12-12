@@ -74,12 +74,12 @@ shadow_color = Color(5.9200825e-06, 0.76009023, 0, 1)
 shadow_size = 20
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g7b7a"]
-bg_color = Color(0, 0, 0, 0.6745098)
+bg_color = Color(0.75686276, 0, 1, 0.11372549)
 border_width_left = 5
 border_width_top = 5
 border_width_right = 5
 border_width_bottom = 5
-border_color = Color(0.20392157, 0.20392157, 0.20392157, 0.61960787)
+border_color = Color(0, 0, 0, 0.18431373)
 
 [node name="main" type="CanvasLayer" unique_id=1643942627]
 script = ExtResource("1_0xm2m")
