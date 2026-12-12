@@ -15,7 +15,7 @@ var instruments_by_name: Dictionary = {}
 
 # Instrument playback
 
-const QUANTIZE_EVERY_BARS: int = 1
+const QUANTIZE_EVERY_BARS: int = 2
 
 var muted_volume: float = -80.0
 var volume_fade_duration: float = 0.20
@@ -37,6 +37,11 @@ var buttons_by_instrument_id: Dictionary = {}
 
 var performers: Array[MelodiaPerformer] = []
 
+# Future rewarded-ad unlock can change this from 2 to 0.
+const DEFAULT_CHARACTER_REDUCTION: int = 2
+
+const PERFORMERS_PER_ROW: int = 5
+
 
 # Scene references
 
@@ -44,7 +49,11 @@ var performers: Array[MelodiaPerformer] = []
 
 @onready var instrument_grid_2: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2
 
-@onready var performer_area: HBoxContainer = $MainLayout/Control2/MarginContainer/PerformerArea
+@onready var performer_rows: Array[HBoxContainer] = [
+	$MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea,
+	$MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2,
+	$MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3
+]
 
 
 # Initialization
@@ -73,9 +82,11 @@ func _ready() -> void:
 	song_playback.timeline_beat.connect(_on_timeline_beat)
 
 	discover_instruments(song_event)
-	
+
 	for info in instruments:
+
 		var instrument: ChirpInstrument = info["instrument"]
+
 		Chirp.create_instrument_capture(instrument)
 
 	prepare_performers()
@@ -116,32 +127,30 @@ func load_song() -> void:
 func set_colors() -> void:
 
 	var color_palette: Array[Color] = [
-		Color("#9B59B6"), # Purple
-		Color("#3498DB"), # Blue
-		Color("#2ECC71"), # Green
-		Color("#E67E22"), # Orange
-		Color("#E84393"), # Pink
-		Color("#1ABC9C"), # Turquoise
-		Color("#F1C40F"), # Yellow
-		Color("#E74C3C"), # Red
-		Color("#808080"), # Grey
-		Color("#A9A9A9"), # Dark grey
-		Color("#C0C0C0"), # Silver
-		Color("#696969"), # Dim grey
-		Color("#95A5A6"), # Blue grey
-		Color("#D3D3D3"), # Light grey
-		Color("#795548"), # Brown
-		Color("#34495E")  # Dark blue
+		Color("#9B59B6"),
+		Color("#3498DB"),
+		Color("#2ECC71"),
+		Color("#E67E22"),
+		Color("#E84393"),
+		Color("#1ABC9C"),
+		Color("#F1C40F"),
+		Color("#E74C3C"),
+		Color("#808080"),
+		Color("#A9A9A9"),
+		Color("#C0C0C0"),
+		Color("#696969"),
+		Color("#95A5A6"),
+		Color("#D3D3D3"),
+		Color("#795548"),
+		Color("#34495E")
 	]
 
 	for button in instrument_buttons:
 
 		var base_color: Color = color_palette.pick_random()
 
-		# Slightly darker border and shadow.
 		var dark_color: Color = base_color.darkened(0.20)
 
-		# Get the original button styles.
 		var normal_source := button.get_theme_stylebox("normal")
 		var hover_source := button.get_theme_stylebox("hover")
 		var pressed_source := button.get_theme_stylebox("pressed")
@@ -155,7 +164,6 @@ func set_colors() -> void:
 		if pressed_source == null:
 			pressed_source = normal_source
 
-		# Duplicate styles so original theme resources are not changed.
 		var normal_style := normal_source.duplicate() as StyleBoxFlat
 		var hover_style := hover_source.duplicate() as StyleBoxFlat
 		var pressed_style := pressed_source.duplicate() as StyleBoxFlat
@@ -163,38 +171,41 @@ func set_colors() -> void:
 		if normal_style == null or hover_style == null or pressed_style == null:
 			continue
 
-		# Normal button.
 		normal_style.bg_color = base_color
 		normal_style.border_color = dark_color
 		normal_style.shadow_color = dark_color
 
-		# Hover button.
 		hover_style.bg_color = base_color.lightened(0.10)
 		hover_style.border_color = dark_color
 		hover_style.shadow_color = dark_color
 
-		# Pressed button.
 		pressed_style.bg_color = base_color.darkened(0.10)
 		pressed_style.border_color = dark_color
 		pressed_style.shadow_color = dark_color
 
-		# Apply styles.
 		button.add_theme_stylebox_override("normal", normal_style)
 		button.add_theme_stylebox_override("hover", hover_style)
 		button.add_theme_stylebox_override("pressed", pressed_style)
 
+
+# Audio reactivity
+
 func _process(_delta: float) -> void:
+
 	for info in instruments:
+
 		var instrument: ChirpInstrument = info["instrument"]
 
-		var audio_level := Chirp.get_instrument_audio_level(
-			instrument
-		)
+		var audio_level := Chirp.get_instrument_audio_level(instrument)
 
 		for performer in performers:
+
 			if performer.assigned_instrument == instrument:
+
 				performer.set_audio_level(audio_level)
+
 				break
+
 
 # Song playback
 
@@ -220,7 +231,7 @@ func stop_song() -> void:
 
 	if song_playback != null:
 		song_playback.stop(false)
-	
+
 	for performer in performers:
 		performer.set_audio_level(0.0)
 
@@ -271,7 +282,7 @@ func _exit_tree() -> void:
 			instrument_id,
 			0.0
 		)
-	
+
 	Chirp.remove_instrument_captures()
 
 
@@ -446,17 +457,60 @@ func prepare_performers() -> void:
 
 	performers.clear()
 
-	for child in performer_area.get_children():
+	# Collect all existing performers from the three rows.
+	var all_performers: Array[MelodiaPerformer] = []
 
-		if child is MelodiaPerformer:
+	for row in performer_rows:
 
-			var performer: MelodiaPerformer = child
+		for child in row.get_children():
 
-			performers.append(performer)
+			if child is MelodiaPerformer:
 
-			performer.clear_instrument()
+				all_performers.append(child)
 
-	print("Found performers: ", performers.size())
+	# Calculate the number of characters required.
+	var character_reduction: int = DEFAULT_CHARACTER_REDUCTION
+
+	var required_count: int = maxi(
+		instruments.size() - character_reduction,
+		0
+	)
+
+	# Remove unnecessary characters.
+	while all_performers.size() > required_count:
+
+		var performer_to_remove: MelodiaPerformer = all_performers.pop_back()
+
+		performer_to_remove.queue_free()
+
+	# Arrange the remaining characters in the existing rows.
+	for index in range(all_performers.size()):
+
+		var performer: MelodiaPerformer = all_performers[index]
+
+		var target_row_index: int = floori(
+			float(index) / float(PERFORMERS_PER_ROW)
+		)
+
+		target_row_index = mini(
+			target_row_index,
+			performer_rows.size() - 1
+		)
+
+		var target_row: HBoxContainer = performer_rows[target_row_index]
+
+		if performer.get_parent() != target_row:
+			performer.reparent(target_row)
+
+		performer.clear_instrument()
+
+		performers.append(performer)
+
+	print(
+		"Song instruments: ", instruments.size(),
+		" | Character reduction: ", character_reduction,
+		" | Characters available: ", performers.size()
+	)
 
 
 # Instrument button preparation
@@ -580,6 +634,7 @@ func assign_to_performer(
 		if str(button.get_meta("instrument_name", "")) == instrument_name:
 
 			performer.copy_instrument_style(button)
+
 			break
 
 	requested_instruments[instrument_id] = true
@@ -810,7 +865,7 @@ func get_animation_for_instrument(instrument_name: String) -> String:
 	if "perc" in instrument_lowercase:
 		return "percussion_play"
 
-	if "bass" in name:
+	if "bass" in instrument_lowercase:
 		return "bass_play"
 
 	if "harp" in instrument_lowercase:
@@ -821,8 +876,6 @@ func get_animation_for_instrument(instrument_name: String) -> String:
 
 	return "idle"
 
-
-# Performer animation communication
 
 # Performer animation communication
 
@@ -844,3 +897,4 @@ func _on_back_button_pressed() -> void:
 	stop_song()
 
 	get_tree().change_scene_to_file("res://main.tscn")
+	

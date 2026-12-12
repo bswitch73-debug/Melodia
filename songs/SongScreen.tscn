@@ -164,6 +164,7 @@ alignment = 1
 
 [node name="PerformerArea" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=441212092]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 50
 alignment = 1
 
@@ -184,6 +185,7 @@ layout_mode = 2
 
 [node name="PerformerArea2" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=49645027]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 50
 alignment = 1
 
@@ -204,6 +206,7 @@ layout_mode = 2
 
 [node name="PerformerArea3" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=1750592108]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 50
 alignment = 1
 

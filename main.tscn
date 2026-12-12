@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://1adyhddofx6" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="Texture2D" uid="uid://fs3dtlsbfdie" path="res://file_0000000099d8820b9d1ead4595ffe50f.png" id="2_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://b8ffmyvofe1ik" path="res://Untitled2_20261212200612.png" id="3_h2yge"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6qx4q"]
 bg_color = Color(0.9439979, 0.7434741, 0, 1)
@@ -81,6 +82,34 @@ border_width_right = 5
 border_width_bottom = 5
 border_color = Color(0, 0, 0, 0.18431373)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gyc6d"]
+bg_color = Color(1, 1, 1, 0.105882354)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6657498, 0.6657498, 0.6657498, 1)
+shadow_color = Color(0.61072075, 0.6107208, 0.61072075, 0.6)
+shadow_size = 119
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqkgv"]
+bg_color = Color(1, 1, 1, 0.5137255)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
+bg_color = Color(0.84705883, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_272bh"]
+bg_color = Color(0.84705883, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5vw27"]
+bg_color = Color(0, 0.015686275, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kek77"]
+bg_color = Color(0, 0.015686275, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4c57u"]
+bg_color = Color(0, 0.015686275, 1, 1)
+
 [node name="main" type="CanvasLayer" unique_id=1643942627]
 script = ExtResource("1_0xm2m")
 metadata/_edit_vertical_guides_ = [-48.0]
@@ -96,6 +125,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="Background" type="TextureRect" parent="screen" unique_id=1036038884]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -126,6 +156,11 @@ alignment = 1
 [node name="PlayButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=934351619]
 custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 42
 theme_override_styles/normal = SubResource("StyleBoxFlat_6qx4q")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_6qx4q")
@@ -135,6 +170,11 @@ text = "PLAY"
 [node name="SettingsButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=1546184951]
 custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 42
 theme_override_styles/normal = SubResource("StyleBoxFlat_0xm2m")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_0xm2m")
@@ -144,6 +184,11 @@ text = "SETTINGS"
 [node name="CreditsButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=881126485]
 custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 42
 theme_override_styles/normal = SubResource("StyleBoxFlat_h2yge")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_1bvp3")
@@ -151,6 +196,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_lquwl")
 text = "CREDITS"
 
 [node name="PlayContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=1889563719]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 25
@@ -190,6 +236,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "Tropical"
 
+[node name="LikeButton" type="TextureButton" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer/ExampleButton" unique_id=857016663]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.81700003
+anchor_right = 1.0
+anchor_bottom = 0.30800003
+offset_left = -32.08
+offset_right = 1924.0
+offset_bottom = 2054.579
+grow_horizontal = 0
+scale = Vector2(0.039, 0.039)
+texture_normal = ExtResource("3_h2yge")
+texture_pressed = ExtResource("3_h2yge")
+texture_hover = ExtResource("3_h2yge")
+
 [node name="SettingsContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=286779610]
 visible = false
 layout_mode = 2
@@ -201,6 +262,153 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 25
+
+[node name="rate" type="Panel" parent="." unique_id=316649862]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -301.0
+offset_top = -184.0
+offset_right = 336.0
+offset_bottom = 216.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gyc6d")
+
+[node name="MarginContainer" type="MarginContainer" parent="rate" unique_id=1115240717]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="rate/MarginContainer" unique_id=1186357804]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="like" type="HBoxContainer" parent="rate/MarginContainer/VBoxContainer" unique_id=571612282]
+custom_minimum_size = Vector2(0, 155.654)
+layout_mode = 2
+offset_transform_enabled = true
+theme_override_constants/separation = 66
+alignment = 1
+
+[node name="LikeButton" type="TextureButton" parent="rate/MarginContainer/VBoxContainer/like" unique_id=1460481776]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+offset_transform_enabled = true
+offset_transform_position = Vector2(-129.324, -115.598)
+offset_transform_position_ratio = Vector2(0, -0.025)
+offset_transform_scale = Vector2(0.131, 0.131)
+texture_normal = ExtResource("3_h2yge")
+texture_pressed = ExtResource("3_h2yge")
+texture_hover = ExtResource("3_h2yge")
+ignore_texture_size = true
+
+[node name="ColorRect" type="ColorRect" parent="rate/MarginContainer/VBoxContainer/like/LikeButton" unique_id=398524129]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(808.18, 924.77)
+offset_transform_scale = Vector2(7.575, 7.575)
+offset_transform_pivot = Vector2(-27.782, 0)
+color = Color(1, 1, 1, 0.11372549)
+
+[node name="DislikeButton" type="TextureButton" parent="rate/MarginContainer/VBoxContainer/like" unique_id=215094280]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+offset_transform_enabled = true
+offset_transform_position = Vector2(118.381, 126.086)
+offset_transform_position_ratio = Vector2(0, -0.025)
+offset_transform_scale = Vector2(-0.131, -0.131)
+texture_normal = ExtResource("3_h2yge")
+texture_pressed = ExtResource("3_h2yge")
+texture_hover = ExtResource("3_h2yge")
+ignore_texture_size = true
+
+[node name="ColorRect" type="ColorRect" parent="rate/MarginContainer/VBoxContainer/like/DislikeButton" unique_id=1762020809]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(717.233, 924.77)
+offset_transform_scale = Vector2(7.575, 7.575)
+offset_transform_pivot = Vector2(-27.782, 0)
+color = Color(1, 1, 1, 0.11372549)
+
+[node name="Button" type="Control" parent="rate/MarginContainer/VBoxContainer" unique_id=1900762481]
+custom_minimum_size = Vector2(0, 131.142)
+layout_mode = 2
+
+[node name="comment" type="HBoxContainer" parent="rate/MarginContainer/VBoxContainer/Button" unique_id=908541329]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 15
+
+[node name="TextEdit" type="TextEdit" parent="rate/MarginContainer/VBoxContainer/Button/comment" unique_id=1817286551]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/search_result_color = Color(0, 0, 0, 1)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme_override_colors/selection_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_hqkgv")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="rate/MarginContainer/VBoxContainer/Button/comment" unique_id=1178162315]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="cancel" type="Button" parent="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer" unique_id=300691759]
+custom_maximum_size = Vector2(-1, 65.469)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 35
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/hover = SubResource("StyleBoxFlat_272bh")
+text = "CANCEL "
+
+[node name="send" type="Button" parent="rate/MarginContainer/VBoxContainer/Button/comment/VBoxContainer" unique_id=57283205]
+custom_maximum_size = Vector2(-1, 65.469)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 35
+theme_override_styles/normal = SubResource("StyleBoxFlat_5vw27")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_kek77")
+theme_override_styles/hover = SubResource("StyleBoxFlat_4c57u")
+text = "SEND"
 
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
