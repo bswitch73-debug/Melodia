@@ -39,6 +39,7 @@ var hovered_song_path: String = ""
 
 var preview_is_playing := false
 
+@onready var rate_panel = $rate
 
 # --------------------------------------------------
 # READY
@@ -184,6 +185,14 @@ func create_song_button(song_path: String) -> void:
 	song_grid.add_child(new_button)
 
 	new_button.show()
+	
+		# Connect the LikeButton inside this song card.
+	var card_like_button := new_button.get_node_or_null("LikeButton") as TextureButton
+
+	if card_like_button != null:
+		card_like_button.pressed.connect(
+			_on_song_like_button_pressed.bind(song_path)
+		)
 
 
 # --------------------------------------------------
@@ -268,6 +277,10 @@ func stop_song_preview() -> void:
 # --------------------------------------------------
 # MENU NAVIGATION
 # --------------------------------------------------
+
+func _on_song_like_button_pressed(song_path: String) -> void:
+	stop_song_preview()
+	rate_panel.open_panel(song_path)
 
 func _on_play_button_pressed() -> void:
 

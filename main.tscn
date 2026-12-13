@@ -84,14 +84,14 @@ border_width_bottom = 5
 border_color = Color(0, 0, 0, 0.18431373)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gyc6d"]
-bg_color = Color(1, 1, 1, 0.105882354)
+bg_color = Color(0.6446839, 0.64468396, 0.64468384, 0.105882354)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.6657498, 0.6657498, 0.6657498, 1)
-shadow_color = Color(0.61072075, 0.6107208, 0.61072075, 0.6)
-shadow_size = 119
+shadow_color = Color(0.446118, 0.446118, 0.446118, 0.6)
+shadow_size = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xrv66"]
 bg_color = Color(0.6145043, 0.61450464, 0.6145043, 1)
@@ -133,7 +133,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="Background" type="TextureRect" parent="screen" unique_id=1036038884]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -204,7 +203,6 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_lquwl")
 text = "CREDITS"
 
 [node name="PlayContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=1889563719]
-visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 25
@@ -245,6 +243,7 @@ theme_override_font_sizes/font_size = 36
 text = "Tropical"
 
 [node name="LikeButton" type="TextureButton" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer/ExampleButton" unique_id=857016663]
+visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.81700003
@@ -322,6 +321,7 @@ theme_override_constants/separation = 66
 alignment = 1
 
 [node name="LikeButton" type="TextureButton" parent="rate/MarginContainer/VBoxContainer/like" unique_id=1460481776]
+z_index = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -335,6 +335,7 @@ texture_hover = ExtResource("3_h2yge")
 ignore_texture_size = true
 
 [node name="ColorRect" type="ColorRect" parent="rate/MarginContainer/VBoxContainer/like/LikeButton" unique_id=398524129]
+z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -361,6 +362,7 @@ text = "0"
 horizontal_alignment = 2
 
 [node name="DislikeButton" type="TextureButton" parent="rate/MarginContainer/VBoxContainer/like" unique_id=215094280]
+z_index = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -374,6 +376,7 @@ texture_hover = ExtResource("3_h2yge")
 ignore_texture_size = true
 
 [node name="ColorRect" type="ColorRect" parent="rate/MarginContainer/VBoxContainer/like/DislikeButton" unique_id=1762020809]
+z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -419,6 +422,7 @@ size_flags_horizontal = 3
 theme_override_colors/search_result_color = Color(0, 0, 0, 1)
 theme_override_colors/caret_color = Color(0, 0, 0, 1)
 theme_override_colors/selection_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_hqkgv")
 theme_override_styles/focus = SubResource("StyleBoxFlat_hqkgv")
 theme_override_styles/read_only = SubResource("StyleBoxFlat_hqkgv")
