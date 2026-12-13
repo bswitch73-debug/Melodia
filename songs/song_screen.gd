@@ -364,7 +364,7 @@ func register_instrument_name(
 	if key.is_empty():
 		return
 
-	if not instruments_by_name.has(key):
+	if not instruments_by_name.has(key):.
 		instruments_by_name[key] = []
 
 	if not instruments_by_name[key].has(info):
