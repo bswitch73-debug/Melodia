@@ -457,36 +457,54 @@ func prepare_performers() -> void:
 
 	performers.clear()
 
-	# Collect all existing performers from the three rows.
 	var all_performers: Array[MelodiaPerformer] = []
 
 	for row in performer_rows:
-
 		for child in row.get_children():
-
 			if child is MelodiaPerformer:
-
 				all_performers.append(child)
 
-	# Calculate the number of characters required.
-	var character_reduction: int = DEFAULT_CHARACTER_REDUCTION
+	var character_reduction: int = 0 if Global.characters_unlocked else DEFAULT_CHARACTER_REDUCTION
 
 	var required_count: int = maxi(
 		instruments.size() - character_reduction,
 		0
 	)
 
-	# Remove unnecessary characters.
-	while all_performers.size() > required_count:
+	# Remove characters starting from PerformerArea2.
+	var removal_order: Array[MelodiaPerformer] = []
 
-		var performer_to_remove: MelodiaPerformer = all_performers.pop_back()
+	for row_index in [1, 2, 0]:
+		var row: HBoxContainer = performer_rows[row_index]
 
-		performer_to_remove.queue_free()
+		var row_performers: Array[MelodiaPerformer] = []
 
-	# Arrange the remaining characters in the existing rows.
-	for index in range(all_performers.size()):
+		for child in row.get_children():
+			if child is MelodiaPerformer:
+				row_performers.append(child)
 
-		var performer: MelodiaPerformer = all_performers[index]
+		row_performers.reverse()
+		removal_order.append_array(row_performers)
+
+	var remove_count: int = maxi(
+		all_performers.size() - required_count,
+		0
+	)
+
+	for index in range(remove_count):
+		if index < removal_order.size():
+			removal_order[index].queue_free()
+
+	# Keep the remaining characters.
+	for performer in all_performers:
+		if not removal_order.has(performer):
+			performer.clear_instrument()
+			performers.append(performer)
+
+	# Arrange remaining characters in rows.
+	for index in range(performers.size()):
+
+		var performer: MelodiaPerformer = performers[index]
 
 		var target_row_index: int = floori(
 			float(index) / float(PERFORMERS_PER_ROW)
@@ -502,16 +520,11 @@ func prepare_performers() -> void:
 		if performer.get_parent() != target_row:
 			performer.reparent(target_row)
 
-		performer.clear_instrument()
-
-		performers.append(performer)
-
 	print(
 		"Song instruments: ", instruments.size(),
 		" | Character reduction: ", character_reduction,
 		" | Characters available: ", performers.size()
 	)
-
 
 # Instrument button preparation
 

@@ -1,6 +1,7 @@
 
 extends CanvasLayer
 
+
 # --------------------------------------------------
 # NODE REFERENCES
 # --------------------------------------------------
@@ -8,6 +9,7 @@ extends CanvasLayer
 @onready var playButton: Button = $screen/HBoxContainer/VBoxContainer/PlayButton
 @onready var SettingsButton: Button = $screen/HBoxContainer/VBoxContainer/SettingsButton
 @onready var CreditsButton: Button = $screen/HBoxContainer/VBoxContainer/CreditsButton
+@onready var AddCharactersButton: Button = $screen/HBoxContainer/VBoxContainer/AddCharactersButton
 
 @onready var PlayContainer: Container = $screen/HBoxContainer/PlayContainer
 @onready var SettingsContainer: Container = $screen/HBoxContainer/SettingsContainer
@@ -18,6 +20,21 @@ extends CanvasLayer
 @onready var song_grid: GridContainer = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer
 
 @onready var example_button: Button = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer/ExampleButton
+
+@onready var rate_panel = $rate
+
+
+# --------------------------------------------------
+# LOCKED SONG SETTINGS
+# --------------------------------------------------
+
+# Add song resource paths here using the Inspector.
+# Example:
+# res://resources/SomeFolder/MySong.tres
+
+@export var locked_song_paths: Array[String] = []
+
+const LOCKED_SONG_OPACITY := 0.70
 
 
 # --------------------------------------------------
@@ -39,7 +56,6 @@ var hovered_song_path: String = ""
 
 var preview_is_playing := false
 
-@onready var rate_panel = $rate
 
 # --------------------------------------------------
 # READY
@@ -47,16 +63,12 @@ var preview_is_playing := false
 
 func _ready() -> void:
 
-	# Keep the example button as a hidden template.
 	example_button.hide()
 
-	# Update grid columns when the available width changes.
 	song_scroll.resized.connect(_on_song_scroll_resized)
 
-	# Calculate the initial number of columns.
 	call_deferred("update_grid_columns")
 
-	# Create hover timer.
 	hover_timer = Timer.new()
 	hover_timer.wait_time = HOVER_PREVIEW_DELAY
 	hover_timer.one_shot = true
@@ -65,7 +77,12 @@ func _ready() -> void:
 
 	hover_timer.timeout.connect(_on_hover_timer_timeout)
 
-	# Find and create song buttons.
+	# Listen for successful unlocks.
+	if not Global.reward_unlocked.is_connected(_on_reward_unlocked):
+		Global.reward_unlocked.connect(_on_reward_unlocked)
+
+	update_character_button()
+
 	load_songs()
 
 
@@ -99,7 +116,6 @@ func update_grid_columns() -> void:
 
 func load_songs() -> void:
 
-	# Remove previously generated song buttons.
 	for child in song_grid.get_children():
 
 		if child != example_button:
@@ -144,6 +160,18 @@ func scan_song_directory(path: String) -> void:
 
 
 # --------------------------------------------------
+# SONG LOCK CHECK
+# --------------------------------------------------
+
+func is_song_locked(song_path: String) -> bool:
+
+	if not locked_song_paths.has(song_path):
+		return false
+
+	return not Global.is_song_unlocked(song_path)
+
+
+# --------------------------------------------------
 # CREATE SONG BUTTONS
 # --------------------------------------------------
 
@@ -157,7 +185,6 @@ func create_song_button(song_path: String) -> void:
 	if not song_resource is ChirpEvent:
 		return
 
-	# Duplicate the example button.
 	var new_button := example_button.duplicate() as Button
 
 	if new_button == null:
@@ -165,10 +192,25 @@ func create_song_button(song_path: String) -> void:
 
 	new_button.name = song_path.get_file().get_basename()
 
-	# Display the song name.
-	new_button.text = song_path.get_file().get_basename()
+	var song_name := song_path.get_file().get_basename()
 
-	# Connect button signals.
+	var locked := is_song_locked(song_path)
+
+	if locked:
+		new_button.text = song_name + "  🔒"
+		new_button.modulate = Color(
+			1.0,
+			1.0,
+			1.0,
+			LOCKED_SONG_OPACITY
+		)
+	else:
+		new_button.text = song_name
+		new_button.modulate = Color.WHITE
+
+	new_button.set_meta("song_path", song_path)
+	new_button.set_meta("is_locked", locked)
+
 	new_button.pressed.connect(
 		song_selected.bind(song_path)
 	)
@@ -181,15 +223,15 @@ func create_song_button(song_path: String) -> void:
 		_on_song_mouse_exited.bind(song_path)
 	)
 
-	# Add button to the grid.
 	song_grid.add_child(new_button)
 
 	new_button.show()
-	
-		# Connect the LikeButton inside this song card.
+
+	# Connect the LikeButton inside the song card.
 	var card_like_button := new_button.get_node_or_null("LikeButton") as TextureButton
 
 	if card_like_button != null:
+
 		card_like_button.pressed.connect(
 			_on_song_like_button_pressed.bind(song_path)
 		)
@@ -201,14 +243,21 @@ func create_song_button(song_path: String) -> void:
 
 func song_selected(song_path: String) -> void:
 
+	# Locked songs cannot start.
+	if is_song_locked(song_path):
+
+		stop_song_preview()
+
+		Global.request_song_unlock(song_path)
+
+		return
+
 	stop_song_preview()
 
-	# Save selected song path.
 	Global.selected_song_path = song_path
 
-	# Open song screen.
 	get_tree().change_scene_to_file(
-        "res://songs/SongScreen.tscn"
+		"res://songs/SongScreen.tscn"
 	)
 
 
@@ -240,6 +289,10 @@ func _on_hover_timer_timeout() -> void:
 	if hovered_song_path == "":
 		return
 
+	# Do not preview locked songs.
+	if is_song_locked(hovered_song_path):
+		return
+
 	start_song_preview(hovered_song_path)
 
 
@@ -258,29 +311,77 @@ func start_song_preview(song_path: String) -> void:
 
 	preview_is_playing = true
 
-	# --------------------------------------------------
-	# KEEP YOUR EXISTING PREVIEW PLAYBACK CODE HERE.
-	# --------------------------------------------------
+	# Keep your existing preview playback code here.
 
 
 func stop_song_preview() -> void:
 
-	hover_timer.stop()
+	if hover_timer != null:
+		hover_timer.stop()
 
 	preview_is_playing = false
 
-	# --------------------------------------------------
-	# KEEP YOUR EXISTING PREVIEW STOP/FADING CODE HERE.
-	# --------------------------------------------------
+	# Keep your existing preview stop/fading code here.
+
+
+# --------------------------------------------------
+# REWARDED AD UNLOCKS
+# --------------------------------------------------
+
+func _on_add_characters_button_pressed() -> void:
+
+	if Global.characters_unlocked:
+		return
+
+	Global.request_character_unlock()
+
+
+func _on_reward_unlocked(
+	reward_type: String,
+	reward_id: String
+) -> void:
+
+	match reward_type:
+
+		"characters":
+
+			update_character_button()
+
+		"song":
+
+			load_songs()
+
+
+func update_character_button() -> void:
+
+	if not is_node_ready():
+		return
+
+	if Global.characters_unlocked:
+
+		AddCharactersButton.text = "Characters Unlocked"
+		AddCharactersButton.disabled = true
+
+	else:
+
+		AddCharactersButton.text = "Add Characters"
+		AddCharactersButton.disabled = false
+
+
+# --------------------------------------------------
+# LIKE BUTTON
+# --------------------------------------------------
+
+func _on_song_like_button_pressed(song_path: String) -> void:
+
+	stop_song_preview()
+
+	rate_panel.open_panel(song_path)
 
 
 # --------------------------------------------------
 # MENU NAVIGATION
 # --------------------------------------------------
-
-func _on_song_like_button_pressed(song_path: String) -> void:
-	stop_song_preview()
-	rate_panel.open_panel(song_path)
 
 func _on_play_button_pressed() -> void:
 
@@ -301,7 +402,3 @@ func _on_credits_button_pressed() -> void:
 	PlayContainer.hide()
 	SettingsContainer.hide()
 	CreditsContainer.show()
-
-
-func _on_add_characters_button_pressed() -> void:
-	pass # Replace with function body.
