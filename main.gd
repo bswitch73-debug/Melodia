@@ -49,6 +49,8 @@ var hover_timer: Timer
 var hovered_song_path: String = ""
 var preview_is_playing := false
 
+var preview_playback: ChirpEventInstance = null
+
 
 # --------------------------------------------------
 # ADMOB TEST SETTINGS
@@ -163,7 +165,6 @@ func _load_rewarded_ad() -> void:
 
 		print("Rewarded ad failed to load: ", error.message)
 
-		# Allow another request after a failed load.
 		pending_reward_type = ""
 		pending_reward_id = ""
 
@@ -473,6 +474,9 @@ func song_selected(song_path: String) -> void:
 
 func _on_song_mouse_entered(song_path: String) -> void:
 
+	if hovered_song_path != song_path:
+		stop_song_preview()
+
 	hovered_song_path = song_path
 
 	hover_timer.stop()
@@ -503,20 +507,33 @@ func _on_hover_timer_timeout() -> void:
 
 func start_song_preview(song_path: String) -> void:
 
-	if preview_is_playing:
-		stop_song_preview()
+	stop_song_preview()
+
+	if not ResourceLoader.exists(song_path):
+		push_warning("Song preview file does not exist: " + song_path)
+		return
 
 	var song_resource = load(song_path)
 
 	if song_resource == null:
+		push_warning("Could not load song preview: " + song_path)
 		return
 
 	if not song_resource is ChirpEvent:
+		push_warning("Resource is not a ChirpEvent: " + song_path)
 		return
+
+	preview_playback = Chirp.create_instance(song_resource)
+
+	if preview_playback == null:
+		push_warning("Could not create song preview.")
+		return
+
+	preview_playback.start()
 
 	preview_is_playing = true
 
-	# Keep your existing preview playback code here.
+	print("Playing song preview: ", song_path)
 
 
 func stop_song_preview() -> void:
@@ -524,9 +541,15 @@ func stop_song_preview() -> void:
 	if hover_timer != null:
 		hover_timer.stop()
 
+	if is_instance_valid(preview_playback):
+
+		preview_playback.stop(false)
+
+	preview_playback = null
+
 	preview_is_playing = false
 
-	# Keep your existing preview stop/fading code here.
+	print("Song preview stopped.")
 
 
 # --------------------------------------------------
@@ -590,12 +613,16 @@ func _on_song_like_button_pressed(song_path: String) -> void:
 
 func _on_play_button_pressed() -> void:
 
+	stop_song_preview()
+
 	PlayContainer.show()
 	SettingsContainer.hide()
 	CreditsContainer.hide()
 
 
 func _on_settings_button_pressed() -> void:
+
+	stop_song_preview()
 
 	PlayContainer.hide()
 	SettingsContainer.show()
@@ -604,6 +631,17 @@ func _on_settings_button_pressed() -> void:
 
 func _on_credits_button_pressed() -> void:
 
+	stop_song_preview()
+
 	PlayContainer.hide()
 	SettingsContainer.hide()
 	CreditsContainer.show()
+
+
+# --------------------------------------------------
+# CLEANUP
+# --------------------------------------------------
+
+func _exit_tree() -> void:
+
+	stop_song_preview()
