@@ -301,3 +301,7 @@ func _on_credits_button_pressed() -> void:
 	PlayContainer.hide()
 	SettingsContainer.hide()
 	CreditsContainer.show()
+
+
+func _on_add_characters_button_pressed() -> void:
+	pass # Replace with function body.

@@ -75,6 +75,20 @@ corner_radius_bottom_left = 5
 shadow_color = Color(5.9200825e-06, 0.76009023, 0, 1)
 shadow_size = 20
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_272bh"]
+bg_color = Color(0.10737998, 0.9329938, 0.99999994, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(3.85046e-07, 0.8381078, 0.8995908, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(2.695322e-06, 0.8222234, 0.88261306, 1)
+shadow_size = 20
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g7b7a"]
 bg_color = Color(0.75686276, 0, 1, 0.11372549)
 border_width_left = 5
@@ -201,6 +215,18 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_h2yge")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_1bvp3")
 theme_override_styles/hover = SubResource("StyleBoxFlat_lquwl")
 text = "CREDITS"
+
+[node name="AddCharactersButton" type="Button" parent="screen/HBoxContainer/VBoxContainer" unique_id=1487119015]
+custom_maximum_size = Vector2(400, -1)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBoxFlat_272bh")
+text = "Add Characters"
 
 [node name="PlayContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=1889563719]
 layout_mode = 2
@@ -465,6 +491,7 @@ text = "SEND"
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
+[connection signal="pressed" from="screen/HBoxContainer/VBoxContainer/AddCharactersButton" to="." method="_on_add_characters_button_pressed"]
 [connection signal="pressed" from="rate/MarginContainer/VBoxContainer/community" to="rate" method="_on_community_pressed"]
 [connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/LikeButton" to="rate" method="_on_like_button_pressed"]
 [connection signal="pressed" from="rate/MarginContainer/VBoxContainer/like/DislikeButton" to="rate" method="_on_dislike_button_pressed"]
