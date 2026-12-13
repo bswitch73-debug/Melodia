@@ -8,6 +8,10 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-2380622139044689~5325796400"
+
 [application]
 
 config/name="medolia"
