@@ -1,22 +1,41 @@
 
 extends Node
 
+
+# --------------------------------------------------
+# SIGNALS
+# --------------------------------------------------
+
 signal rewarded_ad_requested(reward_type: String, reward_id: String)
 signal reward_unlocked(reward_type: String, reward_id: String)
+
+
+# --------------------------------------------------
+# GLOBAL VARIABLES
+# --------------------------------------------------
 
 var selected_song_path: String = ""
 
 var characters_unlocked: bool = false
 var unlocked_songs: Array[String] = []
 
+
+# --------------------------------------------------
+# SAVE SETTINGS
+# --------------------------------------------------
+
 const SAVE_PATH := "user://melodia_unlocks.cfg"
 
 
 func _ready() -> void:
+
 	load_unlocks()
 
 
-# Request an ad to unlock all characters.
+# --------------------------------------------------
+# REQUEST CHARACTER UNLOCK
+# --------------------------------------------------
+
 func request_character_unlock() -> void:
 
 	if characters_unlocked:
@@ -25,7 +44,10 @@ func request_character_unlock() -> void:
 	rewarded_ad_requested.emit("characters", "")
 
 
-# Request an ad to unlock one song.
+# --------------------------------------------------
+# REQUEST SONG UNLOCK
+# --------------------------------------------------
+
 func request_song_unlock(song_path: String) -> void:
 
 	if is_song_unlocked(song_path):
@@ -34,13 +56,22 @@ func request_song_unlock(song_path: String) -> void:
 	rewarded_ad_requested.emit("song", song_path)
 
 
-# Check whether a song is unlocked.
+# --------------------------------------------------
+# CHECK SONG UNLOCK
+# --------------------------------------------------
+
 func is_song_unlocked(song_path: String) -> bool:
 
 	return unlocked_songs.has(song_path)
 
 
-# Call this only after the ad provider confirms the reward.
+# --------------------------------------------------
+# GRANT REWARD
+# --------------------------------------------------
+
+# Only call this after the AdMob reward callback confirms
+# that the player earned the reward.
+
 func grant_rewarded_unlock(
 	reward_type: String,
 	reward_id: String
@@ -67,7 +98,10 @@ func grant_rewarded_unlock(
 	reward_unlocked.emit(reward_type, reward_id)
 
 
-# Save unlocks.
+# --------------------------------------------------
+# SAVE UNLOCKS
+# --------------------------------------------------
+
 func save_unlocks() -> void:
 
 	var config := ConfigFile.new()
@@ -90,7 +124,10 @@ func save_unlocks() -> void:
 		push_error("Could not save unlocks.")
 
 
-# Load unlocks.
+# --------------------------------------------------
+# LOAD UNLOCKS
+# --------------------------------------------------
+
 func load_unlocks() -> void:
 
 	var config := ConfigFile.new()
@@ -113,4 +150,5 @@ func load_unlocks() -> void:
 	unlocked_songs.clear()
 
 	for song in saved_songs:
+
 		unlocked_songs.append(str(song))
