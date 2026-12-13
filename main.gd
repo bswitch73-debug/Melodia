@@ -54,10 +54,7 @@ var preview_is_playing := false
 # ADMOB TEST SETTINGS
 # --------------------------------------------------
 
-# Keep true while developing.
 const USE_TEST_ADS := true
-
-# Google's official Android rewarded test ad unit.
 const TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"
 
 var rewarded_ad: RewardedAd = null
@@ -91,11 +88,9 @@ func _ready() -> void:
 
 	hover_timer.timeout.connect(_on_hover_timer_timeout)
 
-	# Listen for successful unlocks.
 	if not Global.reward_unlocked.is_connected(_on_reward_unlocked):
 		Global.reward_unlocked.connect(_on_reward_unlocked)
 
-	# Listen for requests to watch an ad.
 	if not Global.rewarded_ad_requested.is_connected(_on_rewarded_ad_requested):
 		Global.rewarded_ad_requested.connect(_on_rewarded_ad_requested)
 
@@ -117,7 +112,7 @@ func _initialize_rewarded_ads() -> void:
 		return
 
 	if not USE_TEST_ADS:
-		print("Test ads are disabled. Production ads are not configured.")
+		print("Test ads are disabled.")
 		return
 
 	MobileAds.initialize()
@@ -168,8 +163,9 @@ func _load_rewarded_ad() -> void:
 
 		print("Rewarded ad failed to load: ", error.message)
 
-		if pending_reward_type != "":
-			print("The player can try requesting the reward again.")
+		# Allow another request after a failed load.
+		pending_reward_type = ""
+		pending_reward_id = ""
 
 
 	load_callback.on_ad_loaded = func(ad: RewardedAd) -> void:
@@ -180,8 +176,6 @@ func _load_rewarded_ad() -> void:
 
 		print("Rewarded test ad loaded successfully.")
 
-		# If the player requested an unlock while loading,
-		# show the ad now.
 		if pending_reward_type != "":
 			_show_rewarded_ad()
 
@@ -245,7 +239,6 @@ func _show_rewarded_ad() -> void:
 		print("Reward amount: ", item.amount)
 		print("Reward type: ", item.type)
 
-		# Grant the unlock only after Google's reward callback.
 		Global.grant_rewarded_unlock(
 			pending_reward_type,
 			pending_reward_id
@@ -255,7 +248,6 @@ func _show_rewarded_ad() -> void:
 		pending_reward_id = ""
 
 
-	# Handle the ad closing or failing to show.
 	var fullscreen_callback := FullScreenContentCallback.new()
 
 	fullscreen_callback.on_ad_dismissed_full_screen_content = func() -> void:
@@ -288,8 +280,6 @@ func _cleanup_rewarded_ad() -> void:
 		rewarded_ad.destroy()
 		rewarded_ad = null
 
-	# If the player did not earn the reward,
-	# do not unlock anything.
 	if not reward_was_earned:
 
 		pending_reward_type = ""
@@ -297,7 +287,6 @@ func _cleanup_rewarded_ad() -> void:
 
 	reward_was_earned = false
 
-	# Load another ad for the next request.
 	_load_rewarded_ad()
 
 
@@ -446,7 +435,6 @@ func create_song_button(song_path: String) -> void:
 
 	new_button.show()
 
-	# Connect the LikeButton inside the song card.
 	var card_like_button := new_button.get_node_or_null("LikeButton") as TextureButton
 
 	if card_like_button != null:
@@ -462,7 +450,6 @@ func create_song_button(song_path: String) -> void:
 
 func song_selected(song_path: String) -> void:
 
-	# Locked songs cannot start.
 	if is_song_locked(song_path):
 
 		stop_song_preview()
@@ -508,7 +495,6 @@ func _on_hover_timer_timeout() -> void:
 	if hovered_song_path == "":
 		return
 
-	# Do not preview locked songs.
 	if is_song_locked(hovered_song_path):
 		return
 
