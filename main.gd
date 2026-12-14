@@ -335,8 +335,8 @@ func load_songs() -> void:
 
 	scan_song_directory("res://resources")
 
-
 func scan_song_directory(path: String) -> void:
+
 	var entries := ResourceLoader.list_directory(path)
 
 	if entries.is_empty():
@@ -344,42 +344,21 @@ func scan_song_directory(path: String) -> void:
 		return
 
 	for entry in entries:
+
+		# Scan subfolders recursively.
 		if entry.ends_with("/"):
+
 			var folder_name := entry.trim_suffix("/")
-			scan_song_directory(path.path_join(folder_name))
+			var folder_path := path.path_join(folder_name)
 
+			scan_song_directory(folder_path)
+
+		# Load .tres song resources.
 		elif entry.get_extension().to_lower() == "tres":
+
 			var song_path := path.path_join(entry)
+
 			create_song_button(song_path)
-
-func scan_song_directory(path: String) -> void:
-
-	var directory := DirAccess.open(path)
-
-	if directory == null:
-		return
-
-	directory.list_dir_begin()
-
-	var file_name := directory.get_next()
-
-	while file_name != "":
-
-		var full_path := path.path_join(file_name)
-
-		if directory.current_is_dir():
-
-			if not file_name.begins_with("."):
-				scan_song_directory(full_path + "/")
-
-		elif file_name.get_extension().to_lower() == "tres":
-
-			create_song_button(full_path)
-
-		file_name = directory.get_next()
-
-	directory.list_dir_end()
-
 
 # --------------------------------------------------
 # SONG LOCK CHECK
