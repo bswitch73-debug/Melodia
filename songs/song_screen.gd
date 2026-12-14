@@ -37,16 +37,21 @@ var buttons_by_instrument_id: Dictionary = {}
 
 var performers: Array[MelodiaPerformer] = []
 
-# Future rewarded-ad unlock can change this from 2 to 0.
 const DEFAULT_CHARACTER_REDUCTION: int = 2
-
 const PERFORMERS_PER_ROW: int = 5
+
+
+# Instrument rows
 
 @onready var instrument_grid: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid
 
 @onready var instrument_grid_2: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2
 
 @onready var instrument_grid_3: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3
+
+
+# Performer rows
+
 @onready var performer_rows: Array[HBoxContainer] = [
 	$MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea,
 	$MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2,
@@ -60,15 +65,14 @@ func _ready() -> void:
 
 	add_to_group("song_screen_controller")
 	add_to_group("song_screen")
-	
+
+	# Allow character shadows to draw outside the container.
+	$MainLayout/MarginContainer/HBoxContainer.clip_contents = false
+
+	# Prevent parent containers from intercepting mouse input.
 	$MainLayout/MarginContainer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
 	$MainLayout/MarginContainer/HBoxContainer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
 	$MainLayout/MarginContainer/HBoxContainer/VBoxContainer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	for button in instrument_buttons:
-		button.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	load_song()
 
@@ -100,7 +104,6 @@ func _ready() -> void:
 
 	prepare_instrument_buttons()
 
-	# Give the buttons random colours.
 	set_colors()
 
 
@@ -155,7 +158,6 @@ func set_colors() -> void:
 	for button in instrument_buttons:
 
 		var base_color: Color = color_palette.pick_random()
-
 		var dark_color: Color = base_color.darkened(0.20)
 
 		var normal_source := button.get_theme_stylebox("normal")
@@ -202,7 +204,6 @@ func _process(_delta: float) -> void:
 	for info in instruments:
 
 		var instrument: ChirpInstrument = info["instrument"]
-
 		var audio_level := Chirp.get_instrument_audio_level(instrument)
 
 		for performer in performers:
@@ -210,9 +211,10 @@ func _process(_delta: float) -> void:
 			if performer.assigned_instrument == instrument:
 
 				performer.set_audio_level(audio_level)
-
 				break
 
+
+# Middle-out button order
 
 func get_middle_out_order(row: HBoxContainer) -> Array[Button]:
 
@@ -220,6 +222,7 @@ func get_middle_out_order(row: HBoxContainer) -> Array[Button]:
 	var buttons: Array[Button] = []
 
 	for child in row.get_children():
+
 		if child is Button:
 			buttons.append(child)
 
@@ -230,24 +233,29 @@ func get_middle_out_order(row: HBoxContainer) -> Array[Button]:
 
 	var middle := floori(float(count) / 2.0)
 
-	# Start from the middle.
+	# Start from the centre.
 	if count % 2 == 1:
+
 		result.append(buttons[middle])
+
 	else:
+
 		result.append(buttons[middle - 1])
 		result.append(buttons[middle])
 
-	# Move outward.
+	# Move outward from the centre.
 	for distance in range(1, count):
 
 		var left := middle - distance
 		var right := middle + distance
 
 		if left >= 0 and left < count:
+
 			if not result.has(buttons[left]):
 				result.append(buttons[left])
 
 		if right >= 0 and right < count:
+
 			if not result.has(buttons[right]):
 				result.append(buttons[right])
 
@@ -282,8 +290,6 @@ func stop_song() -> void:
 	for performer in performers:
 		performer.set_audio_level(0.0)
 
-	# Cancel volume animations.
-
 	for instrument_id in instrument_tweens:
 
 		var tween: Tween = instrument_tweens[instrument_id]
@@ -293,15 +299,12 @@ func stop_song() -> void:
 
 	instrument_tweens.clear()
 
-	# Reset playback states.
-
 	requested_instruments.clear()
 	active_instruments.clear()
 
 	for info in instruments:
 
 		var instrument: ChirpInstrument = info["instrument"]
-
 		var instrument_id := instrument.get_instance_id()
 
 		instrument.volume_db = muted_volume
@@ -309,7 +312,6 @@ func stop_song() -> void:
 		if buttons_by_instrument_id.has(instrument_id):
 
 			var button: Button = buttons_by_instrument_id[instrument_id]
-
 			button.modulate = Color.WHITE
 
 
@@ -317,12 +319,9 @@ func _exit_tree() -> void:
 
 	stop_song()
 
-	# Restore original instrument volumes.
-
 	for info in instruments:
 
 		var instrument: ChirpInstrument = info["instrument"]
-
 		var instrument_id := instrument.get_instance_id()
 
 		instrument.volume_db = instrument_volumes.get(
@@ -359,7 +358,6 @@ func discover_instruments(event: ChirpEvent) -> void:
 				continue
 
 			var path := stream.resource_path
-
 			var sound_name := path.get_file().get_basename()
 
 			if sound_name.is_empty():
@@ -368,7 +366,6 @@ func discover_instruments(event: ChirpEvent) -> void:
 			if not sound_name.is_empty():
 
 				sound_names.append(sound_name)
-
 				sound_paths.append(path)
 
 		var info := {
@@ -384,7 +381,6 @@ func discover_instruments(event: ChirpEvent) -> void:
 		instruments.append(info)
 
 		for sound_name in sound_names:
-
 			register_instrument_name(sound_name, info)
 
 		if not instrument.programmer_key.is_empty():
@@ -395,7 +391,6 @@ func discover_instruments(event: ChirpEvent) -> void:
 			)
 
 		var display_name := get_instrument_name(instrument, index)
-
 		register_instrument_name(display_name, info)
 
 		instrument_volumes[instrument.get_instance_id()] = instrument.volume_db
@@ -438,7 +433,6 @@ func find_instrument(sound_name: String) -> ChirpInstrument:
 func search_instruments(query: String) -> Array[Dictionary]:
 
 	var results: Array[Dictionary] = []
-
 	var search := query.to_lower()
 
 	for info in instruments:
@@ -498,6 +492,7 @@ func get_instrument_name(
 	return "Instrument %d" % (index + 1)
 
 
+# Performer preparation
 
 func prepare_performers() -> void:
 
@@ -506,7 +501,9 @@ func prepare_performers() -> void:
 	var all_performers: Array[MelodiaPerformer] = []
 
 	for row in performer_rows:
+
 		for child in row.get_children():
+
 			if child is MelodiaPerformer:
 				all_performers.append(child)
 
@@ -517,23 +514,23 @@ func prepare_performers() -> void:
 		0
 	)
 
-	# Decide which characters should be removed.
 	var removal_order: Array[MelodiaPerformer] = []
 
+	# Characters are removed from the second row,
+	# then the third row, then the first row.
 	for row_index in [1, 2, 0]:
 
 		var row: HBoxContainer = performer_rows[row_index]
-
 		var row_performers: Array[MelodiaPerformer] = []
 
 		for child in row.get_children():
+
 			if child is MelodiaPerformer:
 				row_performers.append(child)
 
 		row_performers.reverse()
 		removal_order.append_array(row_performers)
 
-	# Keep track of characters actually removed.
 	var removed_performers: Array[MelodiaPerformer] = []
 
 	var remove_count: int = maxi(
@@ -550,7 +547,6 @@ func prepare_performers() -> void:
 			removed_performers.append(performer)
 			performer.queue_free()
 
-	# Keep the remaining characters.
 	for performer in all_performers:
 
 		if removed_performers.has(performer):
@@ -559,7 +555,6 @@ func prepare_performers() -> void:
 		performer.clear_instrument()
 		performers.append(performer)
 
-	# Arrange remaining characters in rows.
 	for index in range(performers.size()):
 
 		var performer: MelodiaPerformer = performers[index]
@@ -584,6 +579,7 @@ func prepare_performers() -> void:
 		" | Characters available: ", performers.size()
 	)
 
+
 # Instrument button preparation
 
 func prepare_instrument_buttons() -> void:
@@ -591,7 +587,10 @@ func prepare_instrument_buttons() -> void:
 	instrument_buttons.clear()
 	buttons_by_instrument_id.clear()
 
-	# Collect every button in its normal visual order.
+	requested_instruments.clear()
+	active_instruments.clear()
+
+	# Collect all buttons in normal visual order.
 	var grids: Array[HBoxContainer] = [
 		instrument_grid,
 		instrument_grid_2,
@@ -603,10 +602,16 @@ func prepare_instrument_buttons() -> void:
 		for child in grid.get_children():
 
 			if child is Button:
-				instrument_buttons.append(child)
 
-	# Build the hiding order.
-	# Middle row first, bottom row second, top row last.
+				var button := child as Button
+
+				instrument_buttons.append(button)
+
+				# Buttons receive their own mouse input.
+				button.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	# Build the removal order:
+	# SECOND ROW -> THIRD ROW -> FIRST ROW.
 	var removal_order: Array[Button] = []
 
 	removal_order.append_array(
@@ -621,7 +626,7 @@ func prepare_instrument_buttons() -> void:
 		get_middle_out_order(instrument_grid)
 	)
 
-	# Calculate how many buttons should be hidden.
+	# Work out how many buttons must disappear.
 	var hide_count: int = maxi(
 		instrument_buttons.size() - instruments.size(),
 		0
@@ -634,7 +639,7 @@ func prepare_instrument_buttons() -> void:
 		if index >= removal_order.size():
 			break
 
-		var button := removal_order[index]
+		var button: Button = removal_order[index]
 
 		button.hide()
 		button.disabled = true
@@ -654,6 +659,7 @@ func prepare_instrument_buttons() -> void:
 			continue
 
 		if instrument_index >= instruments.size():
+
 			button.hide()
 			button.disabled = true
 			continue
@@ -663,6 +669,7 @@ func prepare_instrument_buttons() -> void:
 		var instrument: ChirpInstrument = info["instrument"]
 
 		if instrument == null:
+
 			button.hide()
 			button.disabled = true
 			instrument_index += 1
@@ -698,6 +705,7 @@ func prepare_instrument_buttons() -> void:
 		" | Hidden buttons: ", hidden_buttons.size()
 	)
 
+
 # Drag-and-drop assignment
 
 func assign_to_performer(
@@ -720,24 +728,19 @@ func assign_to_performer(
 	if performer.assigned_instrument == instrument:
 		return
 
-	# Find whether another performer owns this instrument.
-
+	# Check whether another performer owns this instrument.
 	for other in performers:
 
 		if other != performer and other.assigned_instrument == instrument:
 
 			other.clear_instrument()
-
 			set_performer_idle(other)
 
 	# Remove the target performer's previous instrument.
-
 	if performer.has_instrument():
 
 		var previous: ChirpInstrument = performer.assigned_instrument
-
 		var previous_name := performer.assigned_instrument_name
-
 		var previous_id := previous.get_instance_id()
 
 		requested_instruments[previous_id] = false
@@ -746,11 +749,9 @@ func assign_to_performer(
 		fade_instrument_volume(previous, muted_volume)
 
 		set_instrument_button_visible(previous_name, true)
-
 		set_performer_idle(performer)
 
 	# Assign the new instrument.
-
 	performer.assign_instrument(instrument_name, instrument)
 
 	for button in instrument_buttons:
@@ -758,14 +759,11 @@ func assign_to_performer(
 		if str(button.get_meta("instrument_name", "")) == instrument_name:
 
 			performer.copy_instrument_style(button)
-
 			break
 
 	requested_instruments[instrument_id] = true
 
 	set_instrument_button_visible(instrument_name, false)
-
-	# Start the music clock if necessary.
 
 	if song_playback == null or not song_playback.is_playing():
 
@@ -836,7 +834,6 @@ func activate_requested_instruments() -> void:
 	for info in instruments:
 
 		var instrument: ChirpInstrument = info["instrument"]
-
 		var instrument_id := instrument.get_instance_id()
 
 		var is_requested: bool = requested_instruments.get(
@@ -867,7 +864,6 @@ func activate_requested_instruments() -> void:
 			if buttons_by_instrument_id.has(instrument_id):
 
 				var button: Button = buttons_by_instrument_id[instrument_id]
-
 				button.modulate = Color.WHITE
 
 
@@ -914,14 +910,10 @@ func fade_instrument_volume(
 
 	var instrument_id := instrument.get_instance_id()
 
-	# Cancel previous fade.
-
 	var previous_tween: Tween = instrument_tweens.get(instrument_id)
 
 	if is_instance_valid(previous_tween):
 		previous_tween.kill()
-
-	# Start new fade.
 
 	var tween := create_tween()
 
@@ -957,9 +949,7 @@ func remove_from_performer(
 			return
 
 	var instrument: ChirpInstrument = performer.assigned_instrument
-
 	var instrument_name := performer.assigned_instrument_name
-
 	var instrument_id := instrument.get_instance_id()
 
 	requested_instruments[instrument_id] = false
@@ -970,7 +960,6 @@ func remove_from_performer(
 	performer.clear_instrument()
 
 	set_performer_idle(performer)
-
 	set_instrument_button_visible(instrument_name, true)
 
 
@@ -1021,4 +1010,3 @@ func _on_back_button_pressed() -> void:
 	stop_song()
 
 	get_tree().change_scene_to_file("res://main.tscn")
-	
