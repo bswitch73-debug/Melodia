@@ -97,6 +97,16 @@ border_width_right = 5
 border_width_bottom = 5
 border_color = Color(0, 0, 0, 0.18431373)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ibtcv"]
+bg_color = Color(0.80784315, 0.59607846, 0.80784315, 0.2)
+border_width_left = 3
+border_width_top = 2
+border_width_right = 3
+border_width_bottom = 2
+border_color = Color(0.8, 0, 1, 1)
+shadow_color = Color(0.69411767, 0.69411767, 0.69411767, 0.38039216)
+shadow_size = 5
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gyc6d"]
 bg_color = Color(0.6446839, 0.64468396, 0.64468384, 0.105882354)
 border_width_left = 2
@@ -268,7 +278,15 @@ theme_override_constants/v_separation = 19
 custom_minimum_size = Vector2(240, 250)
 custom_maximum_size = Vector2(300, 250)
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_ibtcv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ibtcv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ibtcv")
 text = "Tropical"
 
 [node name="LikeButton" type="TextureButton" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer/ExampleButton" unique_id=857016663]

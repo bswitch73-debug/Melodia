@@ -19,6 +19,10 @@ run/main_scene="uid://bki0eagwfe36x"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="uid://3qvp6al78v20"
+
 [autoload]
 
 Chirp="*uid://bsu6bdyr7ghio"

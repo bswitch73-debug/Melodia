@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://we1nxg5jk1bc"
+path="res://.godot/imported/Kick Mix.wav-0fdc201bc39a4f551c17b858e4603184.sample"
+
+[deps]
+
+source_file="res://audio/Nucleon_Tokyo/Kick Mix.wav"
+dest_files=["res://.godot/imported/Kick Mix.wav-0fdc201bc39a4f551c17b858e4603184.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

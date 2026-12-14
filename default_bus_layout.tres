@@ -56,7 +56,23 @@
 
 [sub_resource type="AudioEffectCapture" id="AudioEffectCapture_5nxv1"]
 
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_5dmdw"]
+
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_eys4n"]
+
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_gdhk2"]
+
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_38164"]
+
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_qx66n"]
+
 [sub_resource type="AudioEffectCapture" id="AudioEffectCapture_5t1r3"]
+
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_hmdts"]
+
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_k2fq8"]
+
+[sub_resource type="AudioEffectCapture" id="AudioEffectCapture_5ssjn"]
 
 [sub_resource type="AudioEffectCapture" id="AudioEffectCapture_cenje"]
 
@@ -341,3 +357,67 @@ bus/34/volume_db = 0.0
 bus/34/send = &"Master"
 bus/34/effect/0/effect = SubResource("AudioEffectCapture_5nxv1")
 bus/34/effect/0/enabled = true
+bus/35/name = &"MelodiaCapture_-9223369646520830464"
+bus/35/solo = false
+bus/35/mute = false
+bus/35/bypass_fx = false
+bus/35/volume_db = 0.0
+bus/35/send = &"Master"
+bus/35/effect/0/effect = SubResource("AudioEffectCapture_5dmdw")
+bus/35/effect/0/enabled = true
+bus/36/name = &"MelodiaCapture_-9223369404610160684"
+bus/36/solo = false
+bus/36/mute = false
+bus/36/bypass_fx = false
+bus/36/volume_db = 0.0
+bus/36/send = &"Master"
+bus/36/effect/0/effect = SubResource("AudioEffectCapture_eys4n")
+bus/36/effect/0/enabled = true
+bus/37/name = &"MelodiaCapture_-9223369404593385870"
+bus/37/solo = false
+bus/37/mute = false
+bus/37/bypass_fx = false
+bus/37/volume_db = 0.0
+bus/37/send = &"Master"
+bus/37/effect/0/effect = SubResource("AudioEffectCapture_gdhk2")
+bus/37/effect/0/enabled = true
+bus/38/name = &"MelodiaCapture_-9223369404576608666"
+bus/38/solo = false
+bus/38/mute = false
+bus/38/bypass_fx = false
+bus/38/volume_db = 0.0
+bus/38/send = &"Master"
+bus/38/effect/0/effect = SubResource("AudioEffectCapture_38164")
+bus/38/effect/0/enabled = true
+bus/39/name = &"MelodiaCapture_-9223369404559831433"
+bus/39/solo = false
+bus/39/mute = false
+bus/39/bypass_fx = false
+bus/39/volume_db = 0.0
+bus/39/send = &"Master"
+bus/39/effect/0/effect = SubResource("AudioEffectCapture_qx66n")
+bus/39/effect/0/enabled = true
+bus/40/name = &"MelodiaCapture_-9223369404543054218"
+bus/40/solo = false
+bus/40/mute = false
+bus/40/bypass_fx = false
+bus/40/volume_db = 0.0
+bus/40/send = &"Master"
+bus/40/effect/0/effect = SubResource("AudioEffectCapture_hmdts")
+bus/40/effect/0/enabled = true
+bus/41/name = &"MelodiaCapture_-9223369404526277003"
+bus/41/solo = false
+bus/41/mute = false
+bus/41/bypass_fx = false
+bus/41/volume_db = 0.0
+bus/41/send = &"Master"
+bus/41/effect/0/effect = SubResource("AudioEffectCapture_k2fq8")
+bus/41/effect/0/enabled = true
+bus/42/name = &"MelodiaCapture_-9223369404509497349"
+bus/42/solo = false
+bus/42/mute = false
+bus/42/bypass_fx = false
+bus/42/volume_db = 0.0
+bus/42/send = &"Master"
+bus/42/effect/0/effect = SubResource("AudioEffectCapture_5ssjn")
+bus/42/effect/0/enabled = true
