@@ -20,7 +20,7 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 shadow_color = Color(0.63566893, 0, 0, 1)
-shadow_size = 20
+shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d1hpn"]
 bg_color = Color(0.94509804, 0, 0, 1)
@@ -62,7 +62,7 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 shadow_color = Color(0.63566893, 0, 0, 1)
-shadow_size = 20
+shadow_size = 9
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m08yw"]
 bg_color = Color(0.94509804, 0, 0, 1)
@@ -226,8 +226,10 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="MainLayout" unique_id=540759459]
-custom_minimum_size = Vector2(0, 250)
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MainLayout/MarginContainer" unique_id=1574221905]
 clip_contents = true
@@ -235,11 +237,14 @@ layout_mode = 2
 alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer" unique_id=1841953542]
+z_index = -1
 layout_mode = 2
-theme_override_constants/separation = 30
+mouse_filter = 2
+theme_override_constants/separation = 15
 alignment = 1
 
 [node name="InstrumentGrid" type="HBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer" unique_id=798493821]
+z_index = 1
 custom_maximum_size = Vector2(-1, 80)
 layout_mode = 2
 size_flags_vertical = 3
@@ -317,6 +322,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_edwu0")
 script = ExtResource("3_upgea")
 
 [node name="InstrumentGrid2" type="HBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer" unique_id=114065763]
+z_index = 1
 custom_maximum_size = Vector2(-1, 80)
 layout_mode = 2
 size_flags_vertical = 3
@@ -399,6 +405,7 @@ text = "hu"
 script = ExtResource("3_upgea")
 
 [node name="InstrumentGrid3" type="HBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer" unique_id=827020154]
+z_index = 1
 custom_maximum_size = Vector2(-1, 80)
 layout_mode = 2
 size_flags_vertical = 3

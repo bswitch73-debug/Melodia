@@ -42,13 +42,11 @@ const DEFAULT_CHARACTER_REDUCTION: int = 2
 
 const PERFORMERS_PER_ROW: int = 5
 
-
-# Scene references
-
 @onready var instrument_grid: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid
 
 @onready var instrument_grid_2: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2
 
+@onready var instrument_grid_3: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3
 @onready var performer_rows: Array[HBoxContainer] = [
 	$MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea,
 	$MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2,
@@ -62,6 +60,15 @@ func _ready() -> void:
 
 	add_to_group("song_screen_controller")
 	add_to_group("song_screen")
+	
+	$MainLayout/MarginContainer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	$MainLayout/MarginContainer/HBoxContainer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	$MainLayout/MarginContainer/HBoxContainer/VBoxContainer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	for button in instrument_buttons:
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	load_song()
 
@@ -205,6 +212,46 @@ func _process(_delta: float) -> void:
 				performer.set_audio_level(audio_level)
 
 				break
+
+
+func get_middle_out_order(row: HBoxContainer) -> Array[Button]:
+
+	var result: Array[Button] = []
+	var buttons: Array[Button] = []
+
+	for child in row.get_children():
+		if child is Button:
+			buttons.append(child)
+
+	var count := buttons.size()
+
+	if count == 0:
+		return result
+
+	var middle := floori(float(count) / 2.0)
+
+	# Start from the middle.
+	if count % 2 == 1:
+		result.append(buttons[middle])
+	else:
+		result.append(buttons[middle - 1])
+		result.append(buttons[middle])
+
+	# Move outward.
+	for distance in range(1, count):
+
+		var left := middle - distance
+		var right := middle + distance
+
+		if left >= 0 and left < count:
+			if not result.has(buttons[left]):
+				result.append(buttons[left])
+
+		if right >= 0 and right < count:
+			if not result.has(buttons[right]):
+				result.append(buttons[right])
+
+	return result
 
 
 # Song playback
@@ -544,37 +591,86 @@ func prepare_instrument_buttons() -> void:
 	instrument_buttons.clear()
 	buttons_by_instrument_id.clear()
 
-	for button in instrument_grid.get_children():
+	# Collect every button in its normal visual order.
+	var grids: Array[HBoxContainer] = [
+		instrument_grid,
+		instrument_grid_2,
+		instrument_grid_3
+	]
 
-		if button is Button:
-			instrument_buttons.append(button)
+	for grid in grids:
 
-	for button in instrument_grid_2.get_children():
+		for child in grid.get_children():
 
-		if button is Button:
-			instrument_buttons.append(button)
+			if child is Button:
+				instrument_buttons.append(child)
 
-	for index in range(instrument_buttons.size()):
+	# Build the hiding order.
+	# Middle row first, bottom row second, top row last.
+	var removal_order: Array[Button] = []
 
-		var button := instrument_buttons[index]
+	removal_order.append_array(
+		get_middle_out_order(instrument_grid_2)
+	)
 
-		if index >= instruments.size():
+	removal_order.append_array(
+		get_middle_out_order(instrument_grid_3)
+	)
 
-			button.hide()
-			button.disabled = true
+	removal_order.append_array(
+		get_middle_out_order(instrument_grid)
+	)
 
-			button.remove_meta("instrument")
-			button.remove_meta("instrument_name")
+	# Calculate how many buttons should be hidden.
+	var hide_count: int = maxi(
+		instrument_buttons.size() - instruments.size(),
+		0
+	)
 
+	var hidden_buttons: Array[Button] = []
+
+	for index in range(hide_count):
+
+		if index >= removal_order.size():
+			break
+
+		var button := removal_order[index]
+
+		button.hide()
+		button.disabled = true
+
+		button.remove_meta("instrument")
+		button.remove_meta("instrument_name")
+		button.remove_meta("instrument_id")
+
+		hidden_buttons.append(button)
+
+	# Assign instruments to the remaining buttons.
+	var instrument_index := 0
+
+	for button in instrument_buttons:
+
+		if hidden_buttons.has(button):
 			continue
 
-		var info: Dictionary = instruments[index]
+		if instrument_index >= instruments.size():
+			button.hide()
+			button.disabled = true
+			continue
+
+		var info: Dictionary = instruments[instrument_index]
 
 		var instrument: ChirpInstrument = info["instrument"]
 
+		if instrument == null:
+			button.hide()
+			button.disabled = true
+			instrument_index += 1
+			continue
+
 		var display_name := get_instrument_name(
 			instrument,
-			index
+			instrument_index
 		)
 
 		var instrument_id := instrument.get_instance_id()
@@ -591,12 +687,16 @@ func prepare_instrument_buttons() -> void:
 		buttons_by_instrument_id[instrument_id] = button
 
 		button.modulate = Color.WHITE
-
 		button.show()
 		button.disabled = false
 
-	print("Prepared instrument buttons: ", instrument_buttons.size())
+		instrument_index += 1
 
+	print(
+		"Total instruments: ", instruments.size(),
+		" | Visible buttons: ", instrument_index,
+		" | Hidden buttons: ", hidden_buttons.size()
+	)
 
 # Drag-and-drop assignment
 
