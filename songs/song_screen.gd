@@ -451,7 +451,6 @@ func get_instrument_name(
 	return "Instrument %d" % (index + 1)
 
 
-# Performer preparation
 
 func prepare_performers() -> void:
 
@@ -471,10 +470,11 @@ func prepare_performers() -> void:
 		0
 	)
 
-	# Remove characters starting from PerformerArea2.
+	# Decide which characters should be removed.
 	var removal_order: Array[MelodiaPerformer] = []
 
 	for row_index in [1, 2, 0]:
+
 		var row: HBoxContainer = performer_rows[row_index]
 
 		var row_performers: Array[MelodiaPerformer] = []
@@ -486,20 +486,31 @@ func prepare_performers() -> void:
 		row_performers.reverse()
 		removal_order.append_array(row_performers)
 
+	# Keep track of characters actually removed.
+	var removed_performers: Array[MelodiaPerformer] = []
+
 	var remove_count: int = maxi(
 		all_performers.size() - required_count,
 		0
 	)
 
 	for index in range(remove_count):
+
 		if index < removal_order.size():
-			removal_order[index].queue_free()
+
+			var performer = removal_order[index]
+
+			removed_performers.append(performer)
+			performer.queue_free()
 
 	# Keep the remaining characters.
 	for performer in all_performers:
-		if not removal_order.has(performer):
-			performer.clear_instrument()
-			performers.append(performer)
+
+		if removed_performers.has(performer):
+			continue
+
+		performer.clear_instrument()
+		performers.append(performer)
 
 	# Arrange remaining characters in rows.
 	for index in range(performers.size()):

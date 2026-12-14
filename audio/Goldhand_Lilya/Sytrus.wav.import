@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cnutehoguwwry"
-path="res://.godot/imported/Hollow.wav-dcc4803aba13734a72cb5369b3892d1c.sample"
+uid="uid://lhdlfg6fubk2"
+path="res://.godot/imported/Sytrus.wav-c12cbc1ee472a0b34a4d0c52a181c1ea.sample"
 
 [deps]
 
-source_file="res://audio/Goldhands_Lilya/Hollow.wav"
-dest_files=["res://.godot/imported/Hollow.wav-dcc4803aba13734a72cb5369b3892d1c.sample"]
+source_file="res://audio/Goldhand_Lilya/Sytrus.wav"
+dest_files=["res://.godot/imported/Sytrus.wav-c12cbc1ee472a0b34a4d0c52a181c1ea.sample"]
 
 [params]
 

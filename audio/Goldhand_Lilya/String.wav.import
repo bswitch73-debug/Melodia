@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cu8x7mivstgro"
-path="res://.godot/imported/Lead.wav-8b6a8480d6dd21a8a5968dbc43ffb144.sample"
+uid="uid://n3kdvof1fjq"
+path="res://.godot/imported/String.wav-0ced072396b6a32d534aee6b074684d2.sample"
 
 [deps]
 
-source_file="res://audio/Goldhands_Lilya/Lead.wav"
-dest_files=["res://.godot/imported/Lead.wav-8b6a8480d6dd21a8a5968dbc43ffb144.sample"]
+source_file="res://audio/Goldhand_Lilya/String.wav"
+dest_files=["res://.godot/imported/String.wav-0ced072396b6a32d534aee6b074684d2.sample"]
 
 [params]
 

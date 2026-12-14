@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://2m7lgddlb8vk"
-path="res://.godot/imported/Drums.wav-63e883453ae7bfd50077c4993ddcf7c8.sample"
+uid="uid://dnk3gtvlkw6io"
+path="res://.godot/imported/Trance.wav-a8f13488603d2c5883bcd178a8aec949.sample"
 
 [deps]
 
-source_file="res://audio/Goldhands_Lilya/Drums.wav"
-dest_files=["res://.godot/imported/Drums.wav-63e883453ae7bfd50077c4993ddcf7c8.sample"]
+source_file="res://audio/Goldhand_Lilya/Trance.wav"
+dest_files=["res://.godot/imported/Trance.wav-a8f13488603d2c5883bcd178a8aec949.sample"]
 
 [params]
 

@@ -398,6 +398,88 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
 text = "hu"
 script = ExtResource("3_upgea")
 
+[node name="InstrumentGrid3" type="HBoxContainer" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer" unique_id=827020154]
+custom_maximum_size = Vector2(-1, 80)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Button" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3" unique_id=539217418]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
+script = ExtResource("3_upgea")
+
+[node name="Button2" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3" unique_id=371617599]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
+script = ExtResource("3_upgea")
+
+[node name="Button3" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3" unique_id=497644255]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
+script = ExtResource("3_upgea")
+
+[node name="Button4" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3" unique_id=330937843]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
+script = ExtResource("3_upgea")
+
+[node name="Button5" type="Button" parent="MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3" unique_id=1648962096]
+custom_minimum_size = Vector2(110, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("StyleBoxFlat_xx4h5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m08yw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_erq3o")
+text = "hu"
+script = ExtResource("3_upgea")
+
 [node name="BackButton" type="Button" parent="MainLayout/MarginContainer" unique_id=2064562148]
 custom_minimum_size = Vector2(150, 80)
 layout_mode = 2
