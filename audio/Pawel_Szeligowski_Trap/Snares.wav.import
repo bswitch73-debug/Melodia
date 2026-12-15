@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://pn6jrtajible"
-path="res://.godot/imported/Snares.wav-432cc13555e4f0da59c7b64478fa995d.sample"
+path="res://.godot/imported/Snares.wav-77274c33aab265cf19ef4d33074c141f.sample"
 
 [deps]
 
-source_file="res://audio/Paweł_Szeligowski_Trap/Snares.wav"
-dest_files=["res://.godot/imported/Snares.wav-432cc13555e4f0da59c7b64478fa995d.sample"]
+source_file="res://audio/Pawel_Szeligowski_Trap/Snares.wav"
+dest_files=["res://.godot/imported/Snares.wav-77274c33aab265cf19ef4d33074c141f.sample"]
 
 [params]
 

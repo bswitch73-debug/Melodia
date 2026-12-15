@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cw2nvwyjje87x"
-path="res://.godot/imported/Hats.wav-eb81221fef2d806f6cb3fd724a11bf58.sample"
+uid="uid://cf8x47p3x00qg"
+path="res://.godot/imported/Kicks.wav-5509a9f2bf614ae9a7780233e4caebbe.sample"
 
 [deps]
 
-source_file="res://audio/Paweł_Szeligowski_Trap/Hats.wav"
-dest_files=["res://.godot/imported/Hats.wav-eb81221fef2d806f6cb3fd724a11bf58.sample"]
+source_file="res://audio/Pawel_Szeligowski_Trap/Kicks.wav"
+dest_files=["res://.godot/imported/Kicks.wav-5509a9f2bf614ae9a7780233e4caebbe.sample"]
 
 [params]
 

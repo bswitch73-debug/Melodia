@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c11c43uegfemm"
-path="res://.godot/imported/Keys.wav-5360afc15302a2784347764bba1b7021.sample"
+uid="uid://cjt2smjawpu20"
+path="res://.godot/imported/bass.wav-74935d1c6a10b71e3b661cee06fa8a1d.sample"
 
 [deps]
 
-source_file="res://audio/Paweł_Szeligowski_Trap/Keys.wav"
-dest_files=["res://.godot/imported/Keys.wav-5360afc15302a2784347764bba1b7021.sample"]
+source_file="res://audio/Pawel_Szeligowski_Trap/bass.wav"
+dest_files=["res://.godot/imported/bass.wav-74935d1c6a10b71e3b661cee06fa8a1d.sample"]
 
 [params]
 

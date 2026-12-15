@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://c04fn3av5fmrg"
-path="res://.godot/imported/Deep_Bass.wav-85e13f0d8d15fd2f26f82132c9e6ad65.sample"
+path="res://.godot/imported/Deep_Bass.wav-a3d959cfbc1cd3aebe515159c779546d.sample"
 
 [deps]
 
-source_file="res://audio/Paweł_Szeligowski_Trap/Deep_Bass.wav"
-dest_files=["res://.godot/imported/Deep_Bass.wav-85e13f0d8d15fd2f26f82132c9e6ad65.sample"]
+source_file="res://audio/Pawel_Szeligowski_Trap/Deep_Bass.wav"
+dest_files=["res://.godot/imported/Deep_Bass.wav-a3d959cfbc1cd3aebe515159c779546d.sample"]
 
 [params]
 

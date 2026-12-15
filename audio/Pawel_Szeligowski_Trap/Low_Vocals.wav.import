@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://yvhtcmm0vyu8"
-path="res://.godot/imported/Low_Vocals.wav-3906b1e9f949eb2109987da1300bacae.sample"
+path="res://.godot/imported/Low_Vocals.wav-68930b710c5f5353dac2fc38d1cca9e7.sample"
 
 [deps]
 
-source_file="res://audio/Paweł_Szeligowski_Trap/Low_Vocals.wav"
-dest_files=["res://.godot/imported/Low_Vocals.wav-3906b1e9f949eb2109987da1300bacae.sample"]
+source_file="res://audio/Pawel_Szeligowski_Trap/Low_Vocals.wav"
+dest_files=["res://.godot/imported/Low_Vocals.wav-68930b710c5f5353dac2fc38d1cca9e7.sample"]
 
 [params]
 
