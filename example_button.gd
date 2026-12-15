@@ -5,6 +5,7 @@ func _ready() -> void:
 
 
 func give_random_light_color(button: Button) -> void:
+
 	var light_colors: Array[Color] = [
 		Color("#FFB3BA"),
 		Color("#FFDFBA"),
@@ -27,8 +28,12 @@ func give_random_light_color(button: Button) -> void:
 
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = base_color
-	normal.shadow_color = darker_color
 	normal.border_color = darker_color
+	normal.shadow_color = darker_color
+
+	normal.set_border_width_all(3)
+	normal.shadow_size = 8
+	normal.shadow_offset = Vector2(0, 3)
 
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = base_color.lightened(0.08)

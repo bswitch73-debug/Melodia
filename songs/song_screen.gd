@@ -133,70 +133,54 @@ func load_song() -> void:
 
 
 # Random button colours
-
 func set_colors() -> void:
 
 	var color_palette: Array[Color] = [
-		Color("#9B59B6"),
-		Color("#3498DB"),
-		Color("#2ECC71"),
-		Color("#E67E22"),
-		Color("#E84393"),
-		Color("#1ABC9C"),
-		Color("#F1C40F"),
-		Color("#E74C3C"),
-		Color("#808080"),
-		Color("#A9A9A9"),
-		Color("#C0C0C0"),
-		Color("#696969"),
-		Color("#95A5A6"),
-		Color("#D3D3D3"),
-		Color("#795548"),
-		Color("#34495E")
+		Color("#FFB3BA"),
+		Color("#FFDFBA"),
+		Color("#FFFFBA"),
+		Color("#BAFFC9"),
+		Color("#BAE1FF"),
+		Color("#D7BAFF"),
+		Color("#FFC8DD"),
+		Color("#CDEAC0"),
+		Color("#BDE0FE"),
+		Color("#E2C2FF"),
+		Color("#FDE2E4"),
+		Color("#FFF1C1"),
+		Color("#D0F4DE"),
+		Color("#C9E4FF")
 	]
 
 	for button in instrument_buttons:
 
 		var base_color: Color = color_palette.pick_random()
-		var dark_color: Color = base_color.darkened(0.20)
+		var darker_color: Color = base_color.darkened(0.22)
 
-		var normal_source := button.get_theme_stylebox("normal")
-		var hover_source := button.get_theme_stylebox("hover")
-		var pressed_source := button.get_theme_stylebox("pressed")
+		# Normal style
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = base_color
+		normal.border_color = darker_color
+		normal.shadow_color = darker_color
 
-		if normal_source == null:
-			continue
+		# Make border visible
+		normal.set_border_width_all(2)
 
-		if hover_source == null:
-			hover_source = normal_source
+		# Make shadow visible
+		normal.shadow_size = 8
+		normal.shadow_offset = Vector2(0, 3)
 
-		if pressed_source == null:
-			pressed_source = normal_source
+		# Hover style
+		var hover := normal.duplicate() as StyleBoxFlat
+		hover.bg_color = base_color.lightened(0.08)
 
-		var normal_style := normal_source.duplicate() as StyleBoxFlat
-		var hover_style := hover_source.duplicate() as StyleBoxFlat
-		var pressed_style := pressed_source.duplicate() as StyleBoxFlat
+		# Pressed style
+		var pressed := normal.duplicate() as StyleBoxFlat
+		pressed.bg_color = base_color.darkened(0.05)
 
-		if normal_style == null or hover_style == null or pressed_style == null:
-			continue
-
-		normal_style.bg_color = base_color
-		normal_style.border_color = dark_color
-		normal_style.shadow_color = dark_color
-
-		hover_style.bg_color = base_color.lightened(0.10)
-		hover_style.border_color = dark_color
-		hover_style.shadow_color = dark_color
-
-		pressed_style.bg_color = base_color.darkened(0.10)
-		pressed_style.border_color = dark_color
-		pressed_style.shadow_color = dark_color
-
-		button.add_theme_stylebox_override("normal", normal_style)
-		button.add_theme_stylebox_override("hover", hover_style)
-		button.add_theme_stylebox_override("pressed", pressed_style)
-
-
+		button.add_theme_stylebox_override("normal", normal)
+		button.add_theme_stylebox_override("hover", hover)
+		button.add_theme_stylebox_override("pressed", pressed)
 # Audio reactivity
 
 func _process(_delta: float) -> void:
