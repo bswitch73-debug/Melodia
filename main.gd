@@ -71,7 +71,7 @@ var pending_reward_id: String = ""
 
 var reward_was_earned := false
 
-
+var character_cooldown_timer: Timer
 # --------------------------------------------------
 # READY
 # --------------------------------------------------
@@ -103,6 +103,7 @@ func _ready() -> void:
 	_initialize_rewarded_ads()
 
 	load_songs()
+	_setup_button_feedback(self)
 
 
 # --------------------------------------------------
@@ -443,6 +444,7 @@ func create_song_button(song_path: String) -> void:
 	)
 
 	song_grid.add_child(new_button)
+	_setup_button_feedback(new_button)
 
 	new_button.show()
 
@@ -567,22 +569,46 @@ func _on_reward_unlocked(
 
 			load_songs()
 
-
 func update_character_button() -> void:
 
 	if not is_node_ready():
 		return
 
-	if Global.characters_unlocked:
+	var remaining := int(
+		Global.character_ad_cooldown_until -
+		Time.get_unix_time_from_system()
+	)
 
-		AddCharactersButton.text = "Characters Unlocked"
-		AddCharactersButton.disabled = true
+	if remaining > 0:
+
+		AddCharactersButton.hide()
+
+		if character_cooldown_timer == null:
+
+			character_cooldown_timer = Timer.new()
+			character_cooldown_timer.one_shot = true
+
+			add_child(character_cooldown_timer)
+
+			character_cooldown_timer.timeout.connect(
+				_on_character_cooldown_finished
+			)
+
+		character_cooldown_timer.start(float(remaining))
 
 	else:
 
+		if character_cooldown_timer != null:
+			character_cooldown_timer.stop()
+
+		AddCharactersButton.show()
 		AddCharactersButton.text = "Add Characters"
 		AddCharactersButton.disabled = false
 
+
+func _on_character_cooldown_finished() -> void:
+
+	update_character_button()
 
 # --------------------------------------------------
 # LIKE BUTTON
@@ -618,3 +644,63 @@ func _on_credits_button_pressed() -> void:
 	PlayContainer.hide()
 	SettingsContainer.hide()
 	CreditsContainer.show()
+
+func _setup_button_feedback(node: Node) -> void:
+
+	if node is BaseButton:
+
+		var button := node as BaseButton
+
+		if not button.has_meta("feedback_setup"):
+
+			button.set_meta("feedback_setup", true)
+
+			var normal_style := button.get_theme_stylebox("normal")
+
+			if normal_style is StyleBoxFlat:
+
+				var hover_style := normal_style.duplicate() as StyleBoxFlat
+				hover_style.bg_color = hover_style.bg_color.darkened(0.08)
+
+				var pressed_style := normal_style.duplicate() as StyleBoxFlat
+				pressed_style.bg_color = pressed_style.bg_color.darkened(0.15)
+
+				button.add_theme_stylebox_override("hover", hover_style)
+				button.add_theme_stylebox_override("pressed", pressed_style)
+
+			else:
+
+				button.mouse_entered.connect(
+					_on_button_hover.bind(button)
+				)
+
+				button.mouse_exited.connect(
+					_on_button_unhover.bind(button)
+				)
+
+				button.button_down.connect(
+					_on_button_down.bind(button)
+				)
+
+				button.button_up.connect(
+					_on_button_up.bind(button)
+				)
+
+	for child in node.get_children():
+		_setup_button_feedback(child)
+
+
+func _on_button_hover(button: BaseButton) -> void:
+	button.modulate = Color(0.88, 0.88, 0.88, 1.0)
+
+
+func _on_button_unhover(button: BaseButton) -> void:
+	button.modulate = Color.WHITE
+
+
+func _on_button_down(button: BaseButton) -> void:
+	button.modulate = Color(0.78, 0.78, 0.78, 1.0)
+
+
+func _on_button_up(button: BaseButton) -> void:
+	button.modulate = Color.WHITE

@@ -1,76 +1,43 @@
 
 extends Node
 
-
-# --------------------------------------------------
-# SIGNALS
-# --------------------------------------------------
-
 signal rewarded_ad_requested(reward_type: String, reward_id: String)
 signal reward_unlocked(reward_type: String, reward_id: String)
 
-
-# --------------------------------------------------
-# GLOBAL VARIABLES
-# --------------------------------------------------
-
 var selected_song_path: String = ""
-
 var characters_unlocked: bool = false
+var character_ad_cooldown_until: int = 0
 var unlocked_songs: Array[String] = []
 
-
-# --------------------------------------------------
-# SAVE SETTINGS
-# --------------------------------------------------
-
 const SAVE_PATH := "user://melodia_unlocks.cfg"
+const CHARACTER_AD_COOLDOWN_SECONDS := 5 * 60 * 60
 
 
 func _ready() -> void:
-
 	load_unlocks()
 
 
-# --------------------------------------------------
-# REQUEST CHARACTER UNLOCK
-# --------------------------------------------------
-
 func request_character_unlock() -> void:
-
-	if characters_unlocked:
+	if is_character_reward_on_cooldown():
 		return
 
 	rewarded_ad_requested.emit("characters", "")
 
 
-# --------------------------------------------------
-# REQUEST SONG UNLOCK
-# --------------------------------------------------
+func is_character_reward_on_cooldown() -> bool:
+	return Time.get_unix_time_from_system() < character_ad_cooldown_until
+
 
 func request_song_unlock(song_path: String) -> void:
-
 	if is_song_unlocked(song_path):
 		return
 
 	rewarded_ad_requested.emit("song", song_path)
 
 
-# --------------------------------------------------
-# CHECK SONG UNLOCK
-# --------------------------------------------------
-
 func is_song_unlocked(song_path: String) -> bool:
-
 	return unlocked_songs.has(song_path)
 
-
-# --------------------------------------------------
-# GRANT REWARD
-# --------------------------------------------------
-
-# Only call this after the AdMob reward callback confirms
-# that the player earned the reward.
 
 func grant_rewarded_unlock(
 	reward_type: String,
@@ -78,38 +45,37 @@ func grant_rewarded_unlock(
 ) -> void:
 
 	match reward_type:
-
 		"characters":
-
-			characters_unlocked = true
+			characters_unlocked = false
+			character_ad_cooldown_until = int(
+				Time.get_unix_time_from_system()
+			) + CHARACTER_AD_COOLDOWN_SECONDS
 
 		"song":
-
 			if not unlocked_songs.has(reward_id):
 				unlocked_songs.append(reward_id)
 
 		_:
-
 			push_warning("Unknown reward type: " + reward_type)
 			return
 
 	save_unlocks()
-
 	reward_unlocked.emit(reward_type, reward_id)
 
 
-# --------------------------------------------------
-# SAVE UNLOCKS
-# --------------------------------------------------
-
 func save_unlocks() -> void:
-
 	var config := ConfigFile.new()
 
 	config.set_value(
 		"unlocks",
 		"characters_unlocked",
 		characters_unlocked
+	)
+
+	config.set_value(
+		"unlocks",
+		"character_ad_cooldown_until",
+		character_ad_cooldown_until
 	)
 
 	config.set_value(
@@ -124,21 +90,20 @@ func save_unlocks() -> void:
 		push_error("Could not save unlocks.")
 
 
-# --------------------------------------------------
-# LOAD UNLOCKS
-# --------------------------------------------------
-
 func load_unlocks() -> void:
-
 	var config := ConfigFile.new()
 
 	if config.load(SAVE_PATH) != OK:
 		return
 
-	characters_unlocked = config.get_value(
-		"unlocks",
-		"characters_unlocked",
-		false
+	characters_unlocked = false
+
+	character_ad_cooldown_until = int(
+		config.get_value(
+			"unlocks",
+			"character_ad_cooldown_until",
+			0
+		)
 	)
 
 	var saved_songs: Array = config.get_value(
@@ -150,5 +115,4 @@ func load_unlocks() -> void:
 	unlocked_songs.clear()
 
 	for song in saved_songs:
-
 		unlocked_songs.append(str(song))
