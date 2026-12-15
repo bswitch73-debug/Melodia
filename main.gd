@@ -72,6 +72,17 @@ var pending_reward_id: String = ""
 var reward_was_earned := false
 
 var character_cooldown_timer: Timer
+
+var preview_song_instance: ChirpEventInstance = null
+var preview_fade_tween: Tween
+var preview_beats_played: int = 0
+var preview_target_beats: int = 0
+
+const PREVIEW_BARS := 9
+const PREVIEW_FADE_IN := 0.6
+const PREVIEW_FADE_OUT := 0.8
+const PREVIEW_STOP_FADE := 0.35
+
 # --------------------------------------------------
 # READY
 # --------------------------------------------------
@@ -103,6 +114,7 @@ func _ready() -> void:
 	_initialize_rewarded_ads()
 
 	load_songs()
+
 	_setup_button_feedback(self)
 
 
@@ -464,14 +476,13 @@ func create_song_button(song_path: String) -> void:
 func song_selected(song_path: String) -> void:
 
 	if is_song_locked(song_path):
-
-		stop_song_preview()
+		stop_song_preview(false)
 
 		Global.request_song_unlock(song_path)
 
 		return
 
-	stop_song_preview()
+	stop_song_preview(false)
 
 	Global.selected_song_path = song_path
 
@@ -512,35 +523,7 @@ func _on_hover_timer_timeout() -> void:
 		return
 
 	start_song_preview(hovered_song_path)
-
-
-func start_song_preview(song_path: String) -> void:
-
-	if preview_is_playing:
-		stop_song_preview()
-
-	var song_resource = load(song_path)
-
-	if song_resource == null:
-		return
-
-	if not song_resource is ChirpEvent:
-		return
-
-	preview_is_playing = true
-
-	# Keep your existing preview playback code here.
-
-
-func stop_song_preview() -> void:
-
-	if hover_timer != null:
-		hover_timer.stop()
-
-	preview_is_playing = false
-
-	# Keep your existing preview stop/fading code here.
-
+	start_song_preview()
 
 # --------------------------------------------------
 # REWARDED AD UNLOCKS
