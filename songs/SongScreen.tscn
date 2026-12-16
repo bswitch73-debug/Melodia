@@ -34,17 +34,10 @@ corner_radius_bottom_left = 5
 shadow_color = Color(0.4771021, 0.00048342528, 0.5563661, 0.29411766)
 shadow_size = 34
 
-[node name="SongScreen" type="Control" unique_id=1035283638]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="SongScreen" type="CanvasLayer" unique_id=1214415593]
 script = ExtResource("1_xh2if")
 
 [node name="MainLayout" type="VBoxContainer" parent="." unique_id=1874148650]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -620,3 +613,5 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_upgea")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_upgea")
 theme_override_styles/hover = SubResource("StyleBoxFlat_upgea")
 text = "BACK"
+
+[connection signal="pressed" from="CanvasLayer/Control/BackButton" to="." method="_on_back_button_pressed"]

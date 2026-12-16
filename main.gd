@@ -792,7 +792,7 @@ func _play_preview(song_path: String) -> void:
 	var preview_name := str(event.get("song_name"))
 	if preview_name.is_empty():
 		preview_name = song_path.get_file().get_basename()
-	preview_label.text = "Now Playing: " + preview_name
+	preview_label.text = preview_name
 
 	instance.volume = 0.0
 	instance.start()

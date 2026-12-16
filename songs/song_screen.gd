@@ -1,5 +1,5 @@
 
-extends Control
+extends CanvasLayer
 
 # Song
 
@@ -62,8 +62,7 @@ func _ready() -> void:
 	add_to_group("song_screen_controller")
 	add_to_group("song_screen")
 
-	if not back_button.pressed.is_connected(_on_back_button_pressed):
-		back_button.pressed.connect(_on_back_button_pressed)
+
 
 
 	# Allow character shadows to draw outside the container.
