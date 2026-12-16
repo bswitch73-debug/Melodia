@@ -10,7 +10,8 @@ var characters_unlocked: bool = false
 var character_ad_cooldown_until: int = 0
 var unlocked_songs: Array[String] = []
 
-const SAVE_PATH := "user://melodia_unlocks.cfg"
+const SAVE_PATH := "user://save/unlocks.cfg"
+const LEGACY_SAVE_PATH := "user://melodia_unlocks.cfg"
 const CHARACTER_AD_COOLDOWN_SECONDS := 5 * 60 * 60
 
 
@@ -65,6 +66,12 @@ func grant_rewarded_unlock(
 
 
 func save_unlocks() -> void:
+	var save_directory := ProjectSettings.globalize_path("user://save")
+	var directory_error := DirAccess.make_dir_recursive_absolute(save_directory)
+	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
+		push_error("Could not create save directory.")
+		return
+
 	var config := ConfigFile.new()
 
 	config.set_value(
@@ -93,9 +100,14 @@ func save_unlocks() -> void:
 
 func load_unlocks() -> void:
 	var config := ConfigFile.new()
+	var load_error := config.load(SAVE_PATH)
 
-	if config.load(SAVE_PATH) != OK:
-		return
+	# Migrate existing unlocks from the old location without losing progress.
+	if load_error != OK:
+		load_error = config.load(LEGACY_SAVE_PATH)
+		if load_error != OK:
+			return
+		save_unlocks()
 
 	characters_unlocked = false
 
