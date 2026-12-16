@@ -532,9 +532,10 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 	var end_bar := maxi(credit.end_bar.to_int(), 1)
 
 	# The event and every sound block use the same BEATS-based timeline.
-	# Bar 1 starts at beat 0; the end of bar N is beat (N - 1) * 4.
+	# end_bar is the TOTAL number of bars in the song, not the number of
+	# the final bar boundary. Bar 1 starts at beat 0, so 17 bars = 68 beats.
 	const BEATS_PER_BAR := 4
-	var loop_end_beat := float(maxi(end_bar - 1, 0) * BEATS_PER_BAR)
+	var loop_end_beat := float(end_bar * BEATS_PER_BAR)
 	var loop_duration_seconds := loop_end_beat * 60.0 / bpm
 
 	event.resource_name = credit.name
@@ -554,38 +555,14 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 			push_warning("Could not load audio file: " + audio_path)
 			continue
 
-		var stream_duration := stream.get_length()
-		var stream_needs_loop := (
-			stream_duration > 0.0
-			and loop_duration_seconds > 0.0
-			and stream_duration < loop_duration_seconds - 0.05
-		)
-
-		if stream_duration > 0.0 and absf(stream_duration - loop_duration_seconds) > 0.05:
-			push_warning(
-				"Stem length does not match the loop region: " + audio_path
-				+ " | audio: " + str(snappedf(stream_duration, 0.001)) + "s"
-				+ " | loop: " + str(snappedf(loop_duration_seconds, 0.001)) + "s"
-			)
-
 		var instrument := ChirpInstrument.new()
 		instrument.kind = ChirpInstrument.Kind.SOUND
 		instrument.streams.append(stream)
 		instrument.start = 0.0
 		instrument.length = loop_end_beat
 		instrument.async_playback = false
-
-		# Short stems repeat only for as long as their timeline entry exists.
-		# The song's loop region still controls the exact start and stop.
-		instrument.loop = stream_needs_loop
-
-		if stream_needs_loop:
-			print(
-				"Short stem will loop inside the timeline region: ",
-				audio_path,
-				" | audio: ", snappedf(stream_duration, 0.001), "s",
-				" | region: ", snappedf(loop_duration_seconds, 0.001), "s"
-			)
+		# Do not enable instrument.loop. Chirp's timeline block and loop-region
+		# marker alone control when the stem starts, stops, and repeats.
 
 		event.instruments.append(instrument)
 
@@ -608,7 +585,7 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 	event.markers.append(loop_marker)
 
 	print(
-		"Loop configured: bar 1 to bar ", end_bar,
+		"Chirp timeline loop configured: ", end_bar, " bars",
 		" | BPM: ", bpm,
 		" | duration: ", snappedf(loop_duration_seconds, 0.001), " seconds",
 		" | end beat: ", loop_end_beat
