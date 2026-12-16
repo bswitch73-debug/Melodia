@@ -105,6 +105,10 @@ var character_cooldown_timer: Timer
 
 func _ready() -> void:
 
+	# Keep the menu hidden until every bundled audio file has been loaded
+	# and briefly decoded by the audio engine.
+	screen.hide()
+	var loading_overlay := _create_loading_overlay()
 	example_button.hide()
 
 	song_scroll.resized.connect(_on_song_scroll_resized)
@@ -146,12 +150,92 @@ func _ready() -> void:
 
 	_initialize_rewarded_ads()
 
+	await _preload_all_audio_files(loading_overlay)
+
 	load_songs()
+	screen.show()
+	loading_overlay.queue_free()
 
 	_setup_button_feedback(self)
 
 	# Start a random preview after the songs have been loaded.
 	call_deferred("_start_initial_random_preview")
+
+
+
+
+# --------------------------------------------------
+# STARTUP AUDIO PRELOAD
+# --------------------------------------------------
+
+func _create_loading_overlay() -> Control:
+	var overlay := ColorRect.new()
+	overlay.name = "AudioLoadingScreen"
+	overlay.color = Color(0.025, 0.025, 0.035, 1.0)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 100
+	add_child(overlay)
+
+	var label := Label.new()
+	label.name = "LoadingLabel"
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 30)
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.text = "Loading audio..."
+	overlay.add_child(label)
+	return overlay
+
+
+func _collect_audio_paths(path: String, output: Array[String]) -> void:
+	var entries := ResourceLoader.list_directory(path)
+	for entry in entries:
+		if entry.ends_with("/"):
+			_collect_audio_paths(path.path_join(entry.trim_suffix("/")), output)
+			continue
+
+		if entry.get_extension().to_lower() in AUDIO_EXTENSIONS:
+			output.append(path.path_join(entry))
+
+
+func _preload_all_audio_files(overlay: Control) -> void:
+	var audio_paths: Array[String] = []
+	_collect_audio_paths("res://audio", audio_paths)
+	audio_paths.sort()
+
+	var loading_label := overlay.get_node("LoadingLabel") as Label
+	var silent_player := AudioStreamPlayer.new()
+	silent_player.name = "SilentAudioPreloader"
+	silent_player.volume_db = -80.0
+	silent_player.bus = &"Master"
+	add_child(silent_player)
+
+	print("Starting audio preload: ", audio_paths.size(), " files.")
+
+	for index in range(audio_paths.size()):
+		var audio_path := audio_paths[index]
+		loading_label.text = "Loading audio %d / %d\n%s" % [
+			index + 1,
+			audio_paths.size(),
+			audio_path.get_file()
+		]
+		await get_tree().process_frame
+
+		var stream := load(audio_path) as AudioStream
+		if stream == null:
+			push_warning("Audio preload failed: " + audio_path)
+			continue
+
+		# Exercise the stream decoder while the player is effectively muted.
+		silent_player.stop()
+		silent_player.stream = stream
+		silent_player.play()
+		await get_tree().create_timer(2.0).timeout
+		silent_player.stop()
+
+	silent_player.queue_free()
+	print("Audio preload finished. Loaded ", audio_paths.size(), " audio files.")
 
 
 # --------------------------------------------------
@@ -581,7 +665,7 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 
 	# Save a real .tres copy in the app's writable data folder.
 	# The APK's res:// files are read-only, so this generated copy cannot be committed to Git.
-	var generated_directory := "user://generated_chirp_events"
+	var generated_directory := "user://save/generated_chirp_events"
 	var absolute_directory := ProjectSettings.globalize_path(generated_directory)
 	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
 
