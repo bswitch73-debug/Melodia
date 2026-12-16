@@ -7,6 +7,6 @@ script = ExtResource("1_nhsjd")
 bpm = "170"
 name = "Campagne"
 artist = "Rookie"
-ganre = "Rnb"
+ganre = "RnB"
 end_bar = "17"
 metadata/_custom_type_script = "uid://daqbj7c8k2u54"

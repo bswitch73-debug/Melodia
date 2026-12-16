@@ -8,6 +8,18 @@
 [sub_resource type="CanvasTexture" id="CanvasTexture_g7b7a"]
 diffuse_texture = ExtResource("2_rlw8a")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pcv7w"]
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+shadow_color = Color(0, 0, 0, 1)
+shadow_size = 30
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upgea"]
 bg_color = Color(0.8901961, 0.3529412, 1, 0.29411766)
 border_width_left = 6
@@ -21,18 +33,6 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 shadow_color = Color(0.4771021, 0.00048342528, 0.5563661, 0.29411766)
 shadow_size = 34
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pcv7w"]
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 100
-corner_radius_top_right = 100
-corner_radius_bottom_right = 100
-corner_radius_bottom_left = 100
-shadow_color = Color(0, 0, 0, 1)
-shadow_size = 30
 
 [node name="SongScreen" type="CanvasLayer" unique_id=1214415593]
 script = ExtResource("1_xh2if")
@@ -50,40 +50,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = SubResource("CanvasTexture_g7b7a")
-
-[node name="CanvasLayer" type="Control" parent="." unique_id=211979361]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Control" type="MarginContainer" parent="CanvasLayer" unique_id=1257921229]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_bottom = 20
-
-[node name="BackButton" type="Button" parent="CanvasLayer/Control" unique_id=114219133]
-z_index = 17
-custom_minimum_size = Vector2(150, 80)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 8
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 35
-theme_override_styles/normal = SubResource("StyleBoxFlat_upgea")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_upgea")
-theme_override_styles/hover = SubResource("StyleBoxFlat_upgea")
-text = "BACK"
 
 [node name="MainLayout" type="VBoxContainer" parent="." unique_id=1874148650]
 anchors_preset = 15
@@ -626,4 +592,25 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_pcv7w")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pcv7w")
 script = ExtResource("3_upgea")
 
-[connection signal="pressed" from="CanvasLayer/Control/BackButton" to="." method="_on_back_button_pressed"]
+[node name="BackButton" type="Button" parent="." unique_id=114219133]
+z_index = 17
+custom_minimum_size = Vector2(150, 80)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -80.0
+offset_right = 150.0
+grow_vertical = 0
+size_flags_horizontal = 0
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 35
+theme_override_styles/normal = SubResource("StyleBoxFlat_upgea")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_upgea")
+theme_override_styles/hover = SubResource("StyleBoxFlat_upgea")
+text = "BACK"
+
+[connection signal="pressed" from="BackButton" to="." method="_on_back_button_pressed"]
