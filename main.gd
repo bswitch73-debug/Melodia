@@ -18,6 +18,7 @@ extends CanvasLayer
 @onready var song_scroll: ScrollContainer = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer
 @onready var song_grid: GridContainer = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer
 @onready var example_button: Button = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer/ExampleButton
+@onready var preview_label: Label = $screen/HBoxContainer/VBoxContainer/preview
 
 const SONG_EVENT_SCRIPT = preload("res://audio/melodia_song_event.gd")
 const AUDIO_EXTENSIONS := ["mp3", "ogg", "wav"]
@@ -788,6 +789,11 @@ func _play_preview(song_path: String) -> void:
 
 	preview_song_instance = instance
 
+	var preview_name := str(event.get("song_name"))
+	if preview_name.is_empty():
+		preview_name = song_path.get_file().get_basename()
+	preview_label.text = "Now Playing: " + preview_name
+
 	instance.volume = 0.0
 	instance.start()
 
@@ -932,12 +938,14 @@ func stop_song_preview(fade_out: bool = false) -> void:
 
 	if preview_song_instance == null:
 		preview_is_playing = false
+		preview_label.text = "Preview: —"
 		return
 
 	var instance := preview_song_instance
 	preview_song_instance = null
 
 	preview_is_playing = false
+	preview_label.text = "Preview: —"
 
 	if is_instance_valid(preview_fade_tween):
 		preview_fade_tween.kill()
