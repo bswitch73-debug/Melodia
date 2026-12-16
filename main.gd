@@ -207,10 +207,17 @@ func _preload_all_audio_files(overlay: Control) -> void:
 	audio_paths.sort()
 
 	var loading_label := overlay.get_node("LoadingLabel") as Label
+	# Use a dedicated muted bus so preloading cannot be heard at all.
+	var preload_bus_name: StringName = &"MelodiaPreloadMute"
+	AudioServer.add_bus()
+	var preload_bus_index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(preload_bus_index, preload_bus_name)
+	AudioServer.set_bus_send(preload_bus_index, &"Master")
+	AudioServer.set_bus_mute(preload_bus_index, true)
+
 	var silent_player := AudioStreamPlayer.new()
 	silent_player.name = "SilentAudioPreloader"
-	silent_player.volume_db = -80.0
-	silent_player.bus = &"Master"
+	silent_player.bus = preload_bus_name
 	add_child(silent_player)
 
 	print("Starting audio preload: ", audio_paths.size(), " files.")
@@ -236,7 +243,9 @@ func _preload_all_audio_files(overlay: Control) -> void:
 		await get_tree().create_timer(2.0).timeout
 		silent_player.stop()
 
-	silent_player.queue_free()
+	silent_player.stop()
+	silent_player.free()
+	AudioServer.remove_bus(preload_bus_index)
 	print("Audio preload finished. Loaded ", audio_paths.size(), " audio files.")
 
 
