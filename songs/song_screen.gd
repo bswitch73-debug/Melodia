@@ -43,14 +43,7 @@ const PERFORMERS_PER_ROW: int = 5
 
 # Instrument rows
 
-@onready var instrument_grid: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid
-
-@onready var instrument_grid_2: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid2
-
-@onready var instrument_grid_3: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid3
-
-
-@onready var instrument_grid_4: HBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer/InstrumentGrid4
+@onready var instrument_grid_container: VBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer
 
 # Performer rows
 
@@ -527,12 +520,13 @@ func prepare_instrument_buttons() -> void:
 	requested_instruments.clear()
 	active_instruments.clear()
 
-	var source_grids: Array[HBoxContainer] = [
-		instrument_grid,
-		instrument_grid_2,
-		instrument_grid_3,
-		instrument_grid_4
-	]
+	# Collect the instrument rows that actually exist in the scene.
+	# This avoids a null-node crash if a row has not been added yet,
+	# and automatically supports additional rows such as InstrumentGrid4.
+	var source_grids: Array[HBoxContainer] = []
+	for child in instrument_grid_container.get_children():
+		if child is HBoxContainer and child.name.begins_with("InstrumentGrid"):
+			source_grids.append(child as HBoxContainer)
 
 	for source_grid in source_grids:
 		for child in source_grid.get_children():
