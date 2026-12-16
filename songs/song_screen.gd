@@ -61,19 +61,6 @@ const PERFORMERS_PER_ROW: int = 5
 ]
 
 
-# Responsive song-screen layout
-const MAX_GRID_ITEMS: int = 30
-const GRID_GAP: int = 6
-const MIN_CELL_WIDTH: float = 58.0
-const PERFORMER_SCENE: PackedScene = preload("res://character/performer.tscn")
-
-var character_grid: GridContainer
-var responsive_instrument_grid: GridContainer
-var character_center: CenterContainer
-var instrument_center: CenterContainer
-var responsive_layout_ready: bool = false
-
-
 # Initialization
 
 func _ready() -> void:
@@ -81,7 +68,6 @@ func _ready() -> void:
 	add_to_group("song_screen_controller")
 	add_to_group("song_screen")
 
-	setup_responsive_layout()
 
 	# Allow character shadows to draw outside the container.
 	$MainLayout/MarginContainer/HBoxContainer.clip_contents = false
@@ -122,129 +108,6 @@ func _ready() -> void:
 	prepare_instrument_buttons()
 
 	set_colors()
-
-
-# Create responsive, centred grids and move the existing authored controls into them.
-func setup_responsive_layout() -> void:
-	if responsive_layout_ready:
-		return
-	responsive_layout_ready = true
-
-	var top_area := $MainLayout/Control2 as Control
-	var bottom_area := $MainLayout/MarginContainer as Control
-
-	# Remove the old fixed-row presentation, but keep its controls alive.
-	$MainLayout/Control2/MarginContainer.hide()
-	$MainLayout/MarginContainer/HBoxContainer.hide()
-	bottom_area.custom_minimum_size.y = 0.0
-	bottom_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	top_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
-
-	character_center = CenterContainer.new()
-	character_center.name = "ResponsiveCharacterCenter"
-	character_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	character_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	character_center.z_index = 2
-	top_area.add_child(character_center)
-
-	character_grid = GridContainer.new()
-	character_grid.name = "CharacterGrid"
-	character_grid.add_theme_constant_override("h_separation", GRID_GAP)
-	character_grid.add_theme_constant_override("v_separation", GRID_GAP)
-	character_center.add_child(character_grid)
-
-	instrument_center = CenterContainer.new()
-	instrument_center.name = "ResponsiveInstrumentCenter"
-	instrument_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	instrument_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	instrument_center.z_index = 2
-	bottom_area.add_child(instrument_center)
-
-	responsive_instrument_grid = GridContainer.new()
-	responsive_instrument_grid.name = "ResponsiveInstrumentGrid"
-	responsive_instrument_grid.add_theme_constant_override("h_separation", GRID_GAP)
-	responsive_instrument_grid.add_theme_constant_override("v_separation", GRID_GAP)
-	instrument_center.add_child(responsive_instrument_grid)
-
-	var performer_count := 0
-	for row in performer_rows:
-		for child in row.get_children():
-			if child is MelodiaPerformer:
-				child.reparent(character_grid)
-				performer_count += 1
-
-	while performer_count < MAX_GRID_ITEMS:
-		var new_performer := PERFORMER_SCENE.instantiate() as MelodiaPerformer
-		character_grid.add_child(new_performer)
-		performer_count += 1
-
-	var source_grids: Array[HBoxContainer] = [
-		instrument_grid,
-		instrument_grid_2,
-		instrument_grid_3,
-		instrument_grid_4
-	]
-	var button_count := 0
-	for source_grid in source_grids:
-		for child in source_grid.get_children():
-			if child is Button:
-				child.reparent(responsive_instrument_grid)
-				button_count += 1
-
-	if button_count > 0:
-		var template := responsive_instrument_grid.get_child(0) as Button
-		while button_count < MAX_GRID_ITEMS:
-			var extra_button := template.duplicate() as Button
-			extra_button.name = "ExtraInstrumentButton%d" % button_count
-			responsive_instrument_grid.add_child(extra_button)
-			button_count += 1
-
-	get_viewport().size_changed.connect(update_responsive_layout)
-	update_responsive_layout()
-
-
-func update_responsive_layout() -> void:
-	if not responsive_layout_ready or not is_instance_valid(character_grid):
-		return
-
-	var viewport_size := get_viewport_rect().size
-	var available_width := maxf(viewport_size.x - 20.0, 1.0)
-	var available_half_height := maxf(viewport_size.y * 0.5 - 16.0, 1.0)
-
-	var columns := clampi(
-		floori((available_width + GRID_GAP) / (MIN_CELL_WIDTH + GRID_GAP)),
-		1,
-		MAX_GRID_ITEMS
-	)
-	var rows := ceili(float(MAX_GRID_ITEMS) / float(columns))
-	var cell_width := floorf(
-		(available_width - float(columns - 1) * GRID_GAP) / float(columns)
-	)
-	var cell_height := floorf(
-		(available_half_height - float(rows - 1) * GRID_GAP) / float(rows)
-	)
-	cell_width = maxf(cell_width, 1.0)
-	cell_height = maxf(cell_height, 1.0)
-
-	character_grid.columns = columns
-	responsive_instrument_grid.columns = columns
-
-	for child in character_grid.get_children():
-		if child is Control:
-			child.custom_minimum_size = Vector2(cell_width, cell_height)
-			child.size = Vector2(cell_width, cell_height)
-
-	for child in responsive_instrument_grid.get_children():
-		if child is Button:
-			child.custom_minimum_size = Vector2(cell_width, cell_height)
-			child.size = Vector2(cell_width, cell_height)
-			child.add_theme_font_size_override(
-				"font_size",
-				clampi(floori(cell_height * 0.30), 9, 20)
-			)
-
-	character_center.queue_sort()
-	instrument_center.queue_sort()
 
 
 # Song loading
@@ -627,17 +490,18 @@ func prepare_performers() -> void:
 	performers.clear()
 	var all_performers: Array[MelodiaPerformer] = []
 
-	for child in character_grid.get_children():
-		if child is MelodiaPerformer:
-			all_performers.append(child)
+	# Use the performer controls already placed in the scene.
+	for row in performer_rows:
+		for child in row.get_children():
+			if child is MelodiaPerformer:
+				all_performers.append(child)
 
 	var character_reduction: int = 0 if Global.characters_unlocked else DEFAULT_CHARACTER_REDUCTION
 	var required_count: int = mini(
-		MAX_GRID_ITEMS,
+		all_performers.size(),
 		maxi(instruments.size() - character_reduction, 0)
 	)
 
-	# Keep the visible set together so the CenterContainer centres it.
 	for index in range(all_performers.size()):
 		var performer := all_performers[index]
 		performer.clear_instrument()
@@ -649,7 +513,6 @@ func prepare_performers() -> void:
 			performer.hide()
 			performer.set_process(false)
 
-	update_responsive_layout()
 	print(
 		"Song instruments: ", instruments.size(),
 		" | Character reduction: ", character_reduction,
@@ -664,11 +527,19 @@ func prepare_instrument_buttons() -> void:
 	requested_instruments.clear()
 	active_instruments.clear()
 
-	for child in responsive_instrument_grid.get_children():
-		if child is Button:
-			var button := child as Button
-			instrument_buttons.append(button)
-			button.mouse_filter = Control.MOUSE_FILTER_STOP
+	var source_grids: Array[HBoxContainer] = [
+		instrument_grid,
+		instrument_grid_2,
+		instrument_grid_3,
+		instrument_grid_4
+	]
+
+	for source_grid in source_grids:
+		for child in source_grid.get_children():
+			if child is Button:
+				var button := child as Button
+				instrument_buttons.append(button)
+				button.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	var instrument_index := 0
 	for button in instrument_buttons:
@@ -704,7 +575,6 @@ func prepare_instrument_buttons() -> void:
 		button.disabled = false
 		instrument_index += 1
 
-	update_responsive_layout()
 	print(
 		"Total instruments: ", instruments.size(),
 		" | Visible buttons: ", instrument_index,
