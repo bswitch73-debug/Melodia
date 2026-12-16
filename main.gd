@@ -555,10 +555,9 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 			continue
 
 		var stream_duration := stream.get_length()
-		var is_vocal := audio_path.get_file().get_basename().to_lower() == "vocal"
-		var vocal_needs_loop := (
-			is_vocal
-			and stream_duration > 0.0
+		var stream_needs_loop := (
+			stream_duration > 0.0
+			and loop_duration_seconds > 0.0
 			and stream_duration < loop_duration_seconds - 0.05
 		)
 
@@ -576,15 +575,15 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 		instrument.length = loop_end_beat
 		instrument.async_playback = false
 
-		# A short Vocal stem must repeat while its timeline block is inside
-		# the song's loop region. The timeline still decides when it starts
-		# and when it stops; this does not detach it from the timeline.
-		if vocal_needs_loop:
-			instrument.loop = true
+		# Short stems repeat only for as long as their timeline entry exists.
+		# The song's loop region still controls the exact start and stop.
+		instrument.loop = stream_needs_loop
+
+		if stream_needs_loop:
 			print(
-				"Short vocal stem will loop inside the timeline region: ",
+				"Short stem will loop inside the timeline region: ",
 				audio_path,
-				" | vocal: ", snappedf(stream_duration, 0.001), "s",
+				" | audio: ", snappedf(stream_duration, 0.001), "s",
 				" | region: ", snappedf(loop_duration_seconds, 0.001), "s"
 			)
 
