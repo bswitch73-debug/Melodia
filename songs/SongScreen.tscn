@@ -108,11 +108,9 @@ shadow_size = 20
 
 [node name="SongScreen" type="Control" unique_id=1035283638]
 layout_mode = 3
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xh2if")
@@ -162,10 +160,6 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -640.0
-offset_top = -360.0
-offset_right = 640.0
-offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
@@ -185,6 +179,7 @@ offset_bottom = 247.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 3
+theme_override_constants/margin_top = 50
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MainLayout/Control2/MarginContainer" unique_id=504589805]
 layout_mode = 2
@@ -194,7 +189,7 @@ alignment = 1
 [node name="PerformerArea" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=441212092]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 50
+theme_override_constants/separation = 86
 alignment = 1
 
 [node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=670882262 instance=ExtResource("1_qld7m")]
@@ -212,46 +207,64 @@ layout_mode = 2
 [node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=1376862107 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="PerformerArea2" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=49645027]
+[node name="Performer6" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=1329587580 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer7" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea" unique_id=371506180 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="PerformerArea2" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=63855979]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 50
+theme_override_constants/separation = 86
 alignment = 1
 
-[node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=201465300 instance=ExtResource("1_qld7m")]
+[node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=554533074 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer2" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1474304918 instance=ExtResource("1_qld7m")]
+[node name="Performer2" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1033660434 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer3" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=322903617 instance=ExtResource("1_qld7m")]
+[node name="Performer3" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1760535975 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer4" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=237141458 instance=ExtResource("1_qld7m")]
+[node name="Performer4" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=368281018 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1973298038 instance=ExtResource("1_qld7m")]
+[node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=658249022 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="PerformerArea3" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=1750592108]
+[node name="Performer6" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1980395768 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer7" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea2" unique_id=1114531551 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="PerformerArea3" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=1813962074]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 50
+theme_override_constants/separation = 86
 alignment = 1
 
-[node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=787377659 instance=ExtResource("1_qld7m")]
+[node name="Performer" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1000029343 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer2" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=2047338593 instance=ExtResource("1_qld7m")]
+[node name="Performer2" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=405197503 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer3" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=576669052 instance=ExtResource("1_qld7m")]
+[node name="Performer3" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1358855666 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer4" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1245394105 instance=ExtResource("1_qld7m")]
+[node name="Performer4" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1059820297 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
-[node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1562126234 instance=ExtResource("1_qld7m")]
+[node name="Performer5" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1691021653 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer6" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1794679615 instance=ExtResource("1_qld7m")]
+layout_mode = 2
+
+[node name="Performer7" parent="MainLayout/Control2/MarginContainer/VBoxContainer/PerformerArea3" unique_id=1498250075 instance=ExtResource("1_qld7m")]
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="MainLayout" unique_id=540759459]
