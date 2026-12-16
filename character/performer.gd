@@ -1,10 +1,10 @@
-
 class_name MelodiaPerformer
 extends Control
 
 var assigned_instrument_name: String = ""
 var assigned_instrument: ChirpInstrument = null
 
+# The visible instrument button is also the character circle.
 var default_circle_style: StyleBoxFlat
 
 var target_audio_level: float = 0.0
@@ -15,24 +15,24 @@ var smoothed_audio_level: float = 0.0
 @export var audio_release_speed: float = 10.0
 
 @onready var instrument_button: Button = $DropArea/button/Button
-@onready var character_circle: Panel = $CharacterCircle
 
 
 func _ready() -> void:
 	resized.connect(_update_responsive_parts)
-	character_circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	character_circle.z_index = -1
+
 	instrument_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	instrument_button.focus_mode = Control.FOCUS_NONE
+
+	_create_default_circle_style()
+	_apply_button_style(default_circle_style)
+
+	instrument_button.text = ""
+	instrument_button.hide()
 
 	_update_responsive_parts()
 
-	var current_style := character_circle.get_theme_stylebox("panel") as StyleBoxFlat
 
-	if current_style != null:
-		default_circle_style = current_style.duplicate()
-	else:
-		default_circle_style = StyleBoxFlat.new()
-
+func _create_default_circle_style() -> void:
 	var color_palette: Array[Color] = [
 		Color("#9B59B6"),
 		Color("#3498DB"),
@@ -49,24 +49,20 @@ func _ready() -> void:
 		Color("#34495E")
 	]
 
+	default_circle_style = StyleBoxFlat.new()
 	default_circle_style.bg_color = color_palette.pick_random()
 	default_circle_style.set_border_width_all(0)
 	default_circle_style.shadow_size = 0
 	default_circle_style.shadow_offset = Vector2.ZERO
 
-	character_circle.add_theme_stylebox_override(
-		"panel",
-		default_circle_style.duplicate()
-	)
-
-	make_button_text_only()
+	# Keep the character button circular.
+	default_circle_style.set_corner_radius_all(100)
 
 
 func _process(delta: float) -> void:
 	pivot_offset = size / 2.0
 
 	var speed := audio_attack_speed
-
 	if target_audio_level < smoothed_audio_level:
 		speed = audio_release_speed
 
@@ -81,36 +77,31 @@ func _process(delta: float) -> void:
 
 
 func _update_responsive_parts() -> void:
-	if not is_instance_valid(character_circle) or not is_instance_valid(instrument_button):
+	if not is_instance_valid(instrument_button):
 		return
 
-	var circle_size := minf(size.x, size.y)
-	character_circle.size = Vector2(circle_size, circle_size)
-	character_circle.position = Vector2(
+	var circle_size := maxf(minf(size.x, size.y) - 2.0, 1.0)
+
+	instrument_button.custom_minimum_size = Vector2(circle_size, circle_size)
+	instrument_button.size = Vector2(circle_size, circle_size)
+	instrument_button.position = Vector2(
 		(size.x - circle_size) * 0.5,
 		(size.y - circle_size) * 0.5
 	)
 
-	var button_width := maxf(size.x - 4.0, 1.0)
-	var button_height := clampf(size.y * 0.42, 18.0, 34.0)
-	instrument_button.custom_minimum_size = Vector2(button_width, button_height)
-	instrument_button.size = Vector2(button_width, button_height)
-	instrument_button.position = Vector2(
-		(size.x - button_width) * 0.5,
-		(size.y - button_height) * 0.5
-	)
 	instrument_button.add_theme_font_size_override(
 		"font_size",
-		clampi(floori(button_height * 0.58), 9, 18)
+		clampi(floori(circle_size * 0.24), 8, 16)
 	)
 
 
-func make_button_text_only() -> void:
-	for style_name in ["normal", "hover", "pressed", "disabled", "focus"]:
-		instrument_button.add_theme_stylebox_override(
-			style_name,
-			StyleBoxEmpty.new()
-		)
+func _apply_button_style(style: StyleBoxFlat) -> void:
+	# Separate duplicates prevent hover/pressed styles from modifying each other.
+	instrument_button.add_theme_stylebox_override("normal", style.duplicate())
+	instrument_button.add_theme_stylebox_override("hover", style.duplicate())
+	instrument_button.add_theme_stylebox_override("pressed", style.duplicate())
+	instrument_button.add_theme_stylebox_override("disabled", style.duplicate())
+	instrument_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 	instrument_button.add_theme_color_override("font_color", Color.WHITE)
 	instrument_button.add_theme_color_override("font_hover_color", Color.WHITE)
@@ -128,31 +119,28 @@ func assign_instrument(
 	instrument_button.text = instrument_name
 	instrument_button.show()
 
-	make_button_text_only()
+	_apply_button_style(default_circle_style)
 
 
 func copy_instrument_style(source: Button) -> void:
-	make_button_text_only()
+	if not is_instance_valid(source):
+		return
 
 	var source_style := source.get_theme_stylebox("normal") as StyleBoxFlat
-
 	if source_style == null:
 		return
 
-	var circle_style := default_circle_style.duplicate()
-	circle_style.bg_color = source_style.bg_color
+	var character_style := source_style.duplicate() as StyleBoxFlat
 
-	circle_style.set_border_width_all(3)
-	circle_style.border_color = source_style.border_color
+	# Use the instrument's colour, with a darker outline and shadow.
+	character_style.set_corner_radius_all(100)
+	character_style.set_border_width_all(3)
+	character_style.border_color = source_style.bg_color.darkened(0.22)
+	character_style.shadow_color = source_style.bg_color.darkened(0.28)
+	character_style.shadow_size = 8
+	character_style.shadow_offset = Vector2(0, 3)
 
-	circle_style.shadow_color = source_style.shadow_color
-	circle_style.shadow_size = 30
-	circle_style.shadow_offset = Vector2.ZERO
-
-	character_circle.add_theme_stylebox_override(
-		"panel",
-		circle_style
-	)
+	_apply_button_style(character_style)
 
 
 func set_audio_level(level: float) -> void:
@@ -169,16 +157,13 @@ func clear_instrument() -> void:
 
 	target_audio_level = 0.0
 	smoothed_audio_level = 0.0
-
 	scale = Vector2.ONE
 
-	instrument_button.hide()
 	instrument_button.text = ""
+	instrument_button.hide()
 
-	character_circle.add_theme_stylebox_override(
-		"panel",
-		default_circle_style.duplicate()
-	)
+	if default_circle_style != null:
+		_apply_button_style(default_circle_style)
 
 
 func has_instrument() -> bool:
