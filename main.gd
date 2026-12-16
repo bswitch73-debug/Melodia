@@ -522,20 +522,35 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 		push_warning("No playable audio stems were found in: " + credit.name)
 		return null
 
-	# Tempo starts at beat zero. A 4/4 loop region ends at the supplied end_bar.
+	# The event timeline is measured in beats, not seconds.
+	# BPM controls how quickly those beats play.
+	# In 4/4, bar 1 starts at beat 0, so bar N ends at beat (N - 1) * 4.
+	const BEATS_PER_BAR := 4
+	var seconds_per_beat := 60.0 / bpm
+	var seconds_per_bar := seconds_per_beat * BEATS_PER_BAR
+	var loop_duration_seconds := float(maxi(end_bar - 1, 0)) * seconds_per_bar
+	var loop_end_beat := loop_duration_seconds / seconds_per_beat
+
 	var tempo_marker := ChirpMarker.new()
 	tempo_marker.kind = ChirpMarker.Kind.TEMPO
 	tempo_marker.position = 0.0
 	tempo_marker.bpm = bpm
-	tempo_marker.beats_per_bar = 4
+	tempo_marker.beats_per_bar = BEATS_PER_BAR
 	tempo_marker.beat_unit = 4
 	event.markers.append(tempo_marker)
 
 	var loop_marker := ChirpMarker.new()
 	loop_marker.kind = ChirpMarker.Kind.LOOP_REGION
 	loop_marker.position = 0.0
-	loop_marker.end = float(end_bar * 4)
+	loop_marker.end = loop_end_beat
 	event.markers.append(loop_marker)
+
+	print(
+		"Loop configured: bar 1 to bar ", end_bar,
+		" | BPM: ", bpm,
+		" | duration: ", snappedf(loop_duration_seconds, 0.001), " seconds",
+		" | end beat: ", loop_end_beat
+	)
 
 	# Save a real .tres copy in the app's writable data folder.
 	# The APK's res:// files are read-only, so this generated copy cannot be committed to Git.
