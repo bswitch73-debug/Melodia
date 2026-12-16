@@ -27,7 +27,7 @@ func _ready() -> void:
 	_apply_button_style(default_circle_style)
 
 	instrument_button.text = ""
-	instrument_button.hide()
+	instrument_button.show()
 
 	_update_responsive_parts()
 
@@ -160,7 +160,7 @@ func clear_instrument() -> void:
 	scale = Vector2.ONE
 
 	instrument_button.text = ""
-	instrument_button.hide()
+	instrument_button.show()
 
 	if default_circle_style != null:
 		_apply_button_style(default_circle_style)
