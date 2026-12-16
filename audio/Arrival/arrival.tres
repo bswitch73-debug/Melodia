@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SongCredit" format=3 uid="uid://d27ibxe1m2vvf"]
+
+[ext_resource type="Script" uid="uid://daqbj7c8k2u54" path="res://audio/song_credit.gd" id="1_nhsjd"]
+
+[resource]
+script = ExtResource("1_nhsjd")
+bpm = "109"
+name = "Arrival"
+artist = "Rookie"
+ganre = "Ambience"
+metadata/_custom_type_script = "uid://daqbj7c8k2u54"
