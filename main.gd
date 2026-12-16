@@ -516,6 +516,9 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 		instrument.streams.append(stream)
 		instrument.start = 0.0
 		instrument.length = 0.0
+		# Let a stem finish its current playback when the timeline loops or moves on.
+		# Without this, Chirp can cut the sound as soon as the playhead leaves its region.
+		instrument.async_playback = true
 		event.instruments.append(instrument)
 
 	if event.instruments.is_empty():
