@@ -93,6 +93,7 @@ func _update_responsive_parts() -> void:
 
 	var button_width := maxf(size.x - 4.0, 1.0)
 	var button_height := clampf(size.y * 0.42, 18.0, 34.0)
+	instrument_button.custom_minimum_size = Vector2(button_width, button_height)
 	instrument_button.size = Vector2(button_width, button_height)
 	instrument_button.position = Vector2(
 		(size.x - button_width) * 0.5,
