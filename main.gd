@@ -19,6 +19,13 @@ extends CanvasLayer
 @onready var song_grid: GridContainer = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer
 @onready var example_button: Button = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer/ExampleButton
 
+const SONG_EVENT_SCRIPT = preload("res://audio/melodia_song_event.gd")
+const AUDIO_EXTENSIONS := ["mp3", "ogg", "wav"]
+
+var song_events_by_path: Dictionary = {}
+var genre_grids: Dictionary = {}
+var discovered_songs: Array[Dictionary] = []
+
 @onready var rate_panel = $rate
 
 
@@ -389,12 +396,16 @@ func update_grid_columns() -> void:
 	if available_width <= 0.0:
 		return
 
-	var calculated_columns := int(floor(
+	var calculated_columns := maxi(1, int(floor(
 		(available_width + GRID_HORIZONTAL_SEPARATION) /
 		(MIN_BUTTON_WIDTH + GRID_HORIZONTAL_SEPARATION)
-	))
+	)))
 
-	song_grid.columns = maxi(1, calculated_columns)
+	# The outer grid holds genre sections; each genre has its own song grid.
+	song_grid.columns = 1
+	for genre_grid in genre_grids.values():
+		if is_instance_valid(genre_grid):
+			genre_grid.columns = calculated_columns
 
 
 # --------------------------------------------------
@@ -404,37 +415,128 @@ func update_grid_columns() -> void:
 func load_songs() -> void:
 
 	preview_song_paths.clear()
+	song_events_by_path.clear()
+	genre_grids.clear()
+	discovered_songs.clear()
 
 	for child in song_grid.get_children():
-
 		if child != example_button:
 			child.queue_free()
 
-	scan_song_directory("res://resources")
+	# Songs are now discovered from audio/<song folder>/ rather than resources/.
+	scan_song_directory("res://audio")
+
+	discovered_songs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var genre_a := str(a.get("genre", "Uncategorized")).to_lower()
+		var genre_b := str(b.get("genre", "Uncategorized")).to_lower()
+		if genre_a != genre_b:
+			return genre_a < genre_b
+		return str(a.get("name", "")).to_lower() < str(b.get("name", "")).to_lower()
+	)
+
+	for song_data in discovered_songs:
+		create_song_button(song_data)
+
+	call_deferred("update_grid_columns")
 
 
 func scan_song_directory(path: String) -> void:
 
 	var entries := ResourceLoader.list_directory(path)
-
 	if entries.is_empty():
-		push_warning("No resources found in: " + path)
 		return
 
+	var subfolders: Array[String] = []
+	var audio_paths: Array[String] = []
+	var credit: SongCredit = null
+
 	for entry in entries:
-
 		if entry.ends_with("/"):
+			subfolders.append(path.path_join(entry.trim_suffix("/")))
+			continue
 
-			var folder_name := entry.trim_suffix("/")
-			var folder_path := path.path_join(folder_name)
+		var extension := entry.get_extension().to_lower()
+		var entry_path := path.path_join(entry)
 
-			scan_song_directory(folder_path)
+		if extension in AUDIO_EXTENSIONS:
+			audio_paths.append(entry_path)
+		elif extension == "tres":
+			var metadata_resource = load(entry_path)
+			if metadata_resource is SongCredit:
+				credit = metadata_resource as SongCredit
 
-		elif entry.get_extension().to_lower() == "tres":
+	# A valid song folder has its SongCredit .tres and at least one audio stem.
+	if credit != null and not audio_paths.is_empty():
+		audio_paths.sort()
+		var event := _build_chirp_event(credit, audio_paths)
+		if event != null:
+			discovered_songs.append({
+				"path": path,
+				"name": credit.name.strip_edges() if not credit.name.strip_edges().is_empty() else path.get_file(),
+				"artist": credit.artist.strip_edges(),
+				"genre": credit.ganre.strip_edges() if not credit.ganre.strip_edges().is_empty() else "Uncategorized",
+				"event": event
+			})
+		return
 
-			var song_path := path.path_join(entry)
+	# Keep searching nested folders until a song folder is found.
+	for subfolder in subfolders:
+		scan_song_directory(subfolder)
 
-			create_song_button(song_path)
+
+func _build_chirp_event(credit: SongCredit, audio_paths: Array[String]) -> ChirpEvent:
+
+	var event := SONG_EVENT_SCRIPT.new() as ChirpEvent
+	if event == null:
+		push_error("Could not create Melodia Chirp event.")
+		return null
+
+	var bpm := maxf(credit.bpm.to_float(), 1.0)
+	var end_bar := maxi(credit.end_bar.to_int(), 1)
+
+	event.resource_name = credit.name
+	event.set("song_name", credit.name)
+	event.set("artist", credit.artist)
+	event.set("genre", credit.ganre)
+	event.set("bpm", bpm)
+	event.set("end_bar", end_bar)
+	event.sheet_mode = ChirpEvent.SheetMode.TIMELINE
+	event.timeline_units = ChirpEvent.TimelineUnits.BEATS
+
+	# Every audio file in the folder becomes its own simultaneous Chirp stem.
+	for audio_path in audio_paths:
+		var stream = load(audio_path) as AudioStream
+		if stream == null:
+			push_warning("Could not load audio file: " + audio_path)
+			continue
+
+		var instrument := ChirpInstrument.new()
+		instrument.kind = ChirpInstrument.Kind.SOUND
+		instrument.streams.append(stream)
+		instrument.start = 0.0
+		instrument.length = 0.0
+		event.instruments.append(instrument)
+
+	if event.instruments.is_empty():
+		push_warning("No playable audio stems were found in: " + credit.name)
+		return null
+
+	# Tempo starts at beat zero. A 4/4 loop region ends at the supplied end_bar.
+	var tempo_marker := ChirpMarker.new()
+	tempo_marker.kind = ChirpMarker.Kind.TEMPO
+	tempo_marker.position = 0.0
+	tempo_marker.bpm = bpm
+	tempo_marker.beats_per_bar = 4
+	tempo_marker.beat_unit = 4
+	event.markers.append(tempo_marker)
+
+	var loop_marker := ChirpMarker.new()
+	loop_marker.kind = ChirpMarker.Kind.LOOP_REGION
+	loop_marker.position = 0.0
+	loop_marker.end = float(end_bar * 4)
+	event.markers.append(loop_marker)
+
+	return event
 
 
 # --------------------------------------------------
@@ -453,75 +555,94 @@ func is_song_locked(song_path: String) -> bool:
 # CREATE SONG BUTTONS
 # --------------------------------------------------
 
-func create_song_button(song_path: String) -> void:
+func _get_or_create_genre_grid(genre: String) -> GridContainer:
 
-	var song_resource = load(song_path)
+	if genre_grids.has(genre):
+		return genre_grids[genre] as GridContainer
 
-	if song_resource == null:
+	var section := VBoxContainer.new()
+	section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var heading := Label.new()
+	heading.text = genre
+	heading.add_theme_font_size_override("font_size", 28)
+	heading.add_theme_color_override("font_color", Color.WHITE)
+	section.add_child(heading)
+
+	var grid := GridContainer.new()
+	grid.name = "SongGrid"
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", int(GRID_HORIZONTAL_SEPARATION))
+	grid.add_theme_constant_override("v_separation", 19)
+	section.add_child(grid)
+
+	song_grid.add_child(section)
+	genre_grids[genre] = grid
+	return grid
+
+
+func create_song_button(song_data: Dictionary) -> void:
+
+	var song_path := str(song_data.get("path", ""))
+	var song_name := str(song_data.get("name", "Untitled"))
+	var artist := str(song_data.get("artist", "Unknown artist"))
+	var genre := str(song_data.get("genre", "Uncategorized"))
+	var event := song_data.get("event") as ChirpEvent
+
+	if song_path.is_empty() or event == null:
 		return
 
-	if not song_resource is ChirpEvent:
-		return
+	song_events_by_path[song_path] = event
 
 	var new_button := example_button.duplicate() as Button
-
 	if new_button == null:
 		return
 
-	new_button.name = song_path.get_file().get_basename()
-
-	var song_name := song_path.get_file().get_basename()
+	new_button.name = song_name.validate_node_name()
+	new_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var locked := is_song_locked(song_path)
+	new_button.text = song_name + ("  🔒" if locked else "")
+	new_button.modulate = Color(1.0, 1.0, 1.0, LOCKED_SONG_OPACITY) if locked else Color.WHITE
 
-	if locked:
+	# Artist credit sits at the bottom of every song card.
+	var artist_label := Label.new()
+	artist_label.text = artist if not artist.is_empty() else "Unknown artist"
+	artist_label.anchor_left = 0.0
+	artist_label.anchor_top = 1.0
+	artist_label.anchor_right = 1.0
+	artist_label.anchor_bottom = 1.0
+	artist_label.offset_left = 8.0
+	artist_label.offset_top = -34.0
+	artist_label.offset_right = -8.0
+	artist_label.offset_bottom = -6.0
+	artist_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	artist_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	artist_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	artist_label.add_theme_font_size_override("font_size", 18)
+	artist_label.add_theme_color_override("font_color", Color.BLACK)
+	new_button.add_child(artist_label)
 
-		new_button.text = song_name + "  🔒"
-
-		new_button.modulate = Color(
-			1.0,
-			1.0,
-			1.0,
-			LOCKED_SONG_OPACITY
-		)
-
-	else:
-
-		new_button.text = song_name
-		new_button.modulate = Color.WHITE
-
-		# Only unlocked songs can be selected for automatic previews.
-		if not preview_song_paths.has(song_path):
-			preview_song_paths.append(song_path)
+	if not locked and not preview_song_paths.has(song_path):
+		preview_song_paths.append(song_path)
 
 	new_button.set_meta("song_path", song_path)
 	new_button.set_meta("is_locked", locked)
+	new_button.set_meta("song_genre", genre)
 
-	new_button.pressed.connect(
-		song_selected.bind(song_path)
-	)
+	new_button.pressed.connect(song_selected.bind(song_path))
+	new_button.mouse_entered.connect(_on_song_mouse_entered.bind(song_path))
+	new_button.mouse_exited.connect(_on_song_mouse_exited.bind(song_path))
 
-	new_button.mouse_entered.connect(
-		_on_song_mouse_entered.bind(song_path)
-	)
-
-	new_button.mouse_exited.connect(
-		_on_song_mouse_exited.bind(song_path)
-	)
-
-	song_grid.add_child(new_button)
+	var genre_grid := _get_or_create_genre_grid(genre)
+	genre_grid.add_child(new_button)
 
 	_setup_button_feedback(new_button)
-
 	new_button.show()
 
 	var card_like_button := new_button.get_node_or_null("LikeButton") as TextureButton
-
 	if card_like_button != null:
-
-		card_like_button.pressed.connect(
-			_on_song_like_button_pressed.bind(song_path)
-		)
+		card_like_button.pressed.connect(_on_song_like_button_pressed.bind(song_path))
 
 
 # --------------------------------------------------
@@ -541,6 +662,7 @@ func song_selected(song_path: String) -> void:
 	stop_song_preview(false)
 
 	Global.selected_song_path = song_path
+	Global.selected_song_event = song_events_by_path.get(song_path) as ChirpEvent
 
 	get_tree().change_scene_to_file(
 		"res://songs/SongScreen.tscn"
@@ -629,19 +751,12 @@ func _play_preview(song_path: String) -> void:
 		preview_transition_running = false
 		return
 
-	var song_resource = load(song_path)
+	var event := song_events_by_path.get(song_path) as ChirpEvent
 
-	if song_resource == null:
-		push_warning("Could not load preview: " + song_path)
+	if event == null:
+		push_warning("Could not find generated Chirp event for: " + song_path)
 		preview_transition_running = false
 		return
-
-	if not song_resource is ChirpEvent:
-		push_warning("The selected resource is not a ChirpEvent.")
-		preview_transition_running = false
-		return
-
-	var event := song_resource as ChirpEvent
 
 	if event.sheet_mode != ChirpEvent.SheetMode.TIMELINE:
 		push_warning("Preview requires a TIMELINE ChirpEvent.")
