@@ -468,7 +468,7 @@ func scan_song_directory(path: String) -> void:
 	# A valid song folder has its SongCredit .tres and at least one audio stem.
 	if credit != null and not audio_paths.is_empty():
 		audio_paths.sort()
-		var event := _build_chirp_event(credit, audio_paths)
+		var event := _build_chirp_event(credit, audio_paths, path)
 		if event != null:
 			discovered_songs.append({
 				"path": path,
@@ -484,7 +484,7 @@ func scan_song_directory(path: String) -> void:
 		scan_song_directory(subfolder)
 
 
-func _build_chirp_event(credit: SongCredit, audio_paths: Array[String]) -> ChirpEvent:
+func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_path: String) -> ChirpEvent:
 
 	var event := SONG_EVENT_SCRIPT.new() as ChirpEvent
 	if event == null:
@@ -535,6 +535,22 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String]) -> Chirp
 	loop_marker.position = 0.0
 	loop_marker.end = float(end_bar * 4)
 	event.markers.append(loop_marker)
+
+	# Save a real .tres copy in the app's writable data folder.
+	# The APK's res:// files are read-only, so this generated copy cannot be committed to Git.
+	var generated_directory := "user://generated_chirp_events"
+	var absolute_directory := ProjectSettings.globalize_path(generated_directory)
+	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
+
+	if directory_error == OK or directory_error == ERR_ALREADY_EXISTS:
+		var generated_path := generated_directory.path_join(
+			folder_path.get_file().validate_filename() + ".tres"
+		)
+		var save_error := ResourceSaver.save(event, generated_path)
+		if save_error != OK:
+			push_warning("Could not save generated Chirp resource: " + generated_path)
+	else:
+		push_warning("Could not create generated Chirp resource folder.")
 
 	return event
 
