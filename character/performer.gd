@@ -19,9 +19,12 @@ var smoothed_audio_level: float = 0.0
 
 
 func _ready() -> void:
+	resized.connect(_update_responsive_parts)
 	character_circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	character_circle.z_index = -1
 	instrument_button.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	_update_responsive_parts()
 
 	var current_style := character_circle.get_theme_stylebox("panel") as StyleBoxFlat
 
@@ -75,6 +78,30 @@ func _process(delta: float) -> void:
 
 	var scale_amount := 1.0 + smoothed_audio_level * audio_scale_amount
 	scale = Vector2.ONE * scale_amount
+
+
+func _update_responsive_parts() -> void:
+	if not is_instance_valid(character_circle) or not is_instance_valid(instrument_button):
+		return
+
+	var circle_size := minf(size.x, size.y)
+	character_circle.size = Vector2(circle_size, circle_size)
+	character_circle.position = Vector2(
+		(size.x - circle_size) * 0.5,
+		(size.y - circle_size) * 0.5
+	)
+
+	var button_width := maxf(size.x - 4.0, 1.0)
+	var button_height := clampf(size.y * 0.42, 18.0, 34.0)
+	instrument_button.size = Vector2(button_width, button_height)
+	instrument_button.position = Vector2(
+		(size.x - button_width) * 0.5,
+		(size.y - button_height) * 0.5
+	)
+	instrument_button.add_theme_font_size_override(
+		"font_size",
+		clampi(floori(button_height * 0.58), 9, 18)
+	)
 
 
 func make_button_text_only() -> void:
