@@ -241,6 +241,13 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
 theme_override_styles/hover = SubResource("StyleBoxFlat_272bh")
 text = "Add Characters"
 
+[node name="preview" type="Label" parent="screen/HBoxContainer/VBoxContainer" unique_id=234309471]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "jjhhj"
+horizontal_alignment = 1
+
 [node name="PlayContainer" type="MarginContainer" parent="screen/HBoxContainer" unique_id=1889563719]
 layout_mode = 2
 size_flags_horizontal = 3
