@@ -495,6 +495,12 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 	var bpm := maxf(credit.bpm.to_float(), 1.0)
 	var end_bar := maxi(credit.end_bar.to_int(), 1)
 
+	# The event and every sound block use the same BEATS-based timeline.
+	# Bar 1 starts at beat 0; the end of bar N is beat (N - 1) * 4.
+	const BEATS_PER_BAR := 4
+	var loop_end_beat := float(maxi(end_bar - 1, 0) * BEATS_PER_BAR)
+	var loop_duration_seconds := loop_end_beat * 60.0 / bpm
+
 	event.resource_name = credit.name
 	event.set("song_name", credit.name)
 	event.set("artist", credit.artist)
@@ -504,35 +510,33 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 	event.sheet_mode = ChirpEvent.SheetMode.TIMELINE
 	event.timeline_units = ChirpEvent.TimelineUnits.BEATS
 
-	# Every audio file in the folder becomes its own simultaneous Chirp stem.
+	# Every stem starts at beat 0 and its timeline block ends exactly
+	# at the loop-region boundary. Do not let it play past the loop.
 	for audio_path in audio_paths:
 		var stream = load(audio_path) as AudioStream
 		if stream == null:
 			push_warning("Could not load audio file: " + audio_path)
 			continue
 
+		var stream_duration := stream.get_length()
+		if stream_duration > 0.0 and absf(stream_duration - loop_duration_seconds) > 0.05:
+			push_warning(
+				"Stem length does not match the loop region: " + audio_path
+				+ " | audio: " + str(snappedf(stream_duration, 0.001)) + "s"
+				+ " | loop: " + str(snappedf(loop_duration_seconds, 0.001)) + "s"
+			)
+
 		var instrument := ChirpInstrument.new()
 		instrument.kind = ChirpInstrument.Kind.SOUND
 		instrument.streams.append(stream)
 		instrument.start = 0.0
-		instrument.length = 0.0
-		# Let a stem finish its current playback when the timeline loops or moves on.
-		# Without this, Chirp can cut the sound as soon as the playhead leaves its region.
-		instrument.async_playback = true
+		instrument.length = loop_end_beat
+		instrument.async_playback = false
 		event.instruments.append(instrument)
 
 	if event.instruments.is_empty():
 		push_warning("No playable audio stems were found in: " + credit.name)
 		return null
-
-	# The event timeline is measured in beats, not seconds.
-	# BPM controls how quickly those beats play.
-	# In 4/4, bar 1 starts at beat 0, so bar N ends at beat (N - 1) * 4.
-	const BEATS_PER_BAR := 4
-	var seconds_per_beat := 60.0 / bpm
-	var seconds_per_bar := seconds_per_beat * BEATS_PER_BAR
-	var loop_duration_seconds := float(maxi(end_bar - 1, 0)) * seconds_per_bar
-	var loop_end_beat := loop_duration_seconds / seconds_per_beat
 
 	var tempo_marker := ChirpMarker.new()
 	tempo_marker.kind = ChirpMarker.Kind.TEMPO
