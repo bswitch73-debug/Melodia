@@ -40,23 +40,32 @@ const GRID_HORIZONTAL_SEPARATION := 9.0
 
 
 # --------------------------------------------------
-# HOVER PREVIEW SETTINGS
+# PREVIEW SETTINGS
 # --------------------------------------------------
 
 const HOVER_PREVIEW_DELAY := 1.5
-const PREVIEW_BARS := 9
-const PREVIEW_FADE_IN := 0.6
+
+const PREVIEW_DURATION := 20.0
+const PREVIEW_GAP := 3.0
+
+const PREVIEW_FADE_IN := 0.8
 const PREVIEW_FADE_OUT := 0.8
-const PREVIEW_STOP_FADE := 0.35
 
 var hover_timer: Timer
+var preview_duration_timer: Timer
+var preview_gap_timer: Timer
+
 var hovered_song_path: String = ""
-var preview_is_playing := false
 
 var preview_song_instance: ChirpEventInstance = null
 var preview_fade_tween: Tween
-var preview_beats_played: int = 0
-var preview_target_beats: int = 0
+
+var preview_song_paths: Array[String] = []
+
+var pending_preview_path: String = ""
+
+var preview_is_playing := false
+var preview_transition_running := false
 
 
 # --------------------------------------------------
@@ -64,12 +73,14 @@ var preview_target_beats: int = 0
 # --------------------------------------------------
 
 const USE_TEST_ADS := true
+
 const TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"
 
 var ads_initialized := false
 
 var rewarded_ad: RewardedAd = null
 var rewarded_ad_loader: RewardedAdLoader = null
+
 var rewarded_ad_is_loading := false
 
 var pending_reward_type: String = ""
@@ -89,8 +100,10 @@ func _ready() -> void:
 	example_button.hide()
 
 	song_scroll.resized.connect(_on_song_scroll_resized)
+
 	call_deferred("update_grid_columns")
 
+	# Hover timer.
 	hover_timer = Timer.new()
 	hover_timer.wait_time = HOVER_PREVIEW_DELAY
 	hover_timer.one_shot = true
@@ -98,6 +111,23 @@ func _ready() -> void:
 
 	hover_timer.timeout.connect(_on_hover_timer_timeout)
 
+	# Twenty-second preview timer.
+	preview_duration_timer = Timer.new()
+	preview_duration_timer.wait_time = PREVIEW_DURATION
+	preview_duration_timer.one_shot = true
+	add_child(preview_duration_timer)
+
+	preview_duration_timer.timeout.connect(_on_preview_duration_timeout)
+
+	# Three-second gap timer.
+	preview_gap_timer = Timer.new()
+	preview_gap_timer.wait_time = PREVIEW_GAP
+	preview_gap_timer.one_shot = true
+	add_child(preview_gap_timer)
+
+	preview_gap_timer.timeout.connect(_on_preview_gap_timeout)
+
+	# Reward signals.
 	if not Global.reward_unlocked.is_connected(_on_reward_unlocked):
 		Global.reward_unlocked.connect(_on_reward_unlocked)
 
@@ -105,10 +135,50 @@ func _ready() -> void:
 		Global.rewarded_ad_requested.connect(_on_rewarded_ad_requested)
 
 	update_character_button()
+
 	_initialize_rewarded_ads()
+
 	load_songs()
 
 	_setup_button_feedback(self)
+
+	# Start a random preview after the songs have been loaded.
+	call_deferred("_start_initial_random_preview")
+
+
+# --------------------------------------------------
+# INITIAL RANDOM PREVIEW
+# --------------------------------------------------
+
+func _start_initial_random_preview() -> void:
+
+	if preview_song_paths.is_empty():
+		print("No unlocked songs available for preview.")
+		return
+
+	var random_path := _get_random_preview_path()
+
+	if random_path != "":
+		_play_preview(random_path)
+
+
+func _get_random_preview_path() -> String:
+
+	if preview_song_paths.is_empty():
+		return ""
+
+	if preview_song_paths.size() == 1:
+		return preview_song_paths[0]
+
+	var choices := preview_song_paths.duplicate()
+
+	if preview_song_instance != null:
+		choices.erase(pending_preview_path)
+
+	if choices.is_empty():
+		choices = preview_song_paths.duplicate()
+
+	return choices.pick_random()
 
 
 # --------------------------------------------------
@@ -130,7 +200,9 @@ func _initialize_rewarded_ads() -> void:
 	init_listener.on_initialization_complete = func(status: InitializationStatus) -> void:
 
 		ads_initialized = true
+
 		print("AdMob SDK initialized successfully.")
+
 		_load_rewarded_ad()
 
 	MobileAds.initialize(init_listener)
@@ -169,6 +241,7 @@ func _load_rewarded_ad() -> void:
 		return
 
 	rewarded_ad_is_loading = true
+
 	rewarded_ad_loader = RewardedAdLoader.new()
 
 	var load_callback := RewardedAdLoadCallback.new()
@@ -176,6 +249,7 @@ func _load_rewarded_ad() -> void:
 	load_callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
 
 		rewarded_ad_is_loading = false
+
 		print("Rewarded ad failed to load.")
 		print("Error code: ", error.code)
 		print("Error message: ", error.message)
@@ -186,6 +260,7 @@ func _load_rewarded_ad() -> void:
 	load_callback.on_ad_loaded = func(ad: RewardedAd) -> void:
 
 		rewarded_ad_is_loading = false
+
 		rewarded_ad = ad
 
 		print("Rewarded test ad loaded successfully.")
@@ -219,6 +294,7 @@ func _on_rewarded_ad_requested(
 
 	pending_reward_type = reward_type
 	pending_reward_id = reward_id
+
 	reward_was_earned = false
 
 	if is_instance_valid(rewarded_ad):
@@ -262,14 +338,17 @@ func _show_rewarded_ad() -> void:
 	fullscreen_callback.on_ad_dismissed_full_screen_content = func() -> void:
 
 		print("Rewarded ad dismissed.")
+
 		_cleanup_rewarded_ad()
 
 	fullscreen_callback.on_ad_failed_to_show_full_screen_content = func(error: AdError) -> void:
 
 		print("Rewarded ad failed to show: ", error.message)
+
 		_cleanup_rewarded_ad()
 
 	rewarded_ad.full_screen_content_callback = fullscreen_callback
+
 	rewarded_ad.show(reward_listener)
 
 
@@ -280,14 +359,17 @@ func _show_rewarded_ad() -> void:
 func _cleanup_rewarded_ad() -> void:
 
 	if is_instance_valid(rewarded_ad):
+
 		rewarded_ad.destroy()
 		rewarded_ad = null
 
 	if not reward_was_earned:
+
 		pending_reward_type = ""
 		pending_reward_id = ""
 
 	reward_was_earned = false
+
 	_load_rewarded_ad()
 
 
@@ -296,6 +378,7 @@ func _cleanup_rewarded_ad() -> void:
 # --------------------------------------------------
 
 func _on_song_scroll_resized() -> void:
+
 	call_deferred("update_grid_columns")
 
 
@@ -319,6 +402,8 @@ func update_grid_columns() -> void:
 # --------------------------------------------------
 
 func load_songs() -> void:
+
+	preview_song_paths.clear()
 
 	for child in song_grid.get_children():
 
@@ -348,6 +433,7 @@ func scan_song_directory(path: String) -> void:
 		elif entry.get_extension().to_lower() == "tres":
 
 			var song_path := path.path_join(entry)
+
 			create_song_button(song_path)
 
 
@@ -385,11 +471,13 @@ func create_song_button(song_path: String) -> void:
 	new_button.name = song_path.get_file().get_basename()
 
 	var song_name := song_path.get_file().get_basename()
+
 	var locked := is_song_locked(song_path)
 
 	if locked:
 
 		new_button.text = song_name + "  🔒"
+
 		new_button.modulate = Color(
 			1.0,
 			1.0,
@@ -401,6 +489,10 @@ func create_song_button(song_path: String) -> void:
 
 		new_button.text = song_name
 		new_button.modulate = Color.WHITE
+
+		# Only unlocked songs can be selected for automatic previews.
+		if not preview_song_paths.has(song_path):
+			preview_song_paths.append(song_path)
 
 	new_button.set_meta("song_path", song_path)
 	new_button.set_meta("is_locked", locked)
@@ -418,7 +510,9 @@ func create_song_button(song_path: String) -> void:
 	)
 
 	song_grid.add_child(new_button)
+
 	_setup_button_feedback(new_button)
+
 	new_button.show()
 
 	var card_like_button := new_button.get_node_or_null("LikeButton") as TextureButton
@@ -439,7 +533,9 @@ func song_selected(song_path: String) -> void:
 	if is_song_locked(song_path):
 
 		stop_song_preview(false)
+
 		Global.request_song_unlock(song_path)
+
 		return
 
 	stop_song_preview(false)
@@ -468,8 +564,11 @@ func _on_song_mouse_exited(song_path: String) -> void:
 	if hovered_song_path == song_path:
 
 		hovered_song_path = ""
+
 		hover_timer.stop()
-		stop_song_preview()
+
+		# Do not stop the preview when the mouse leaves.
+		# The song continues until its 20-second timer ends.
 
 
 func _on_hover_timer_timeout() -> void:
@@ -480,62 +579,103 @@ func _on_hover_timer_timeout() -> void:
 	if is_song_locked(hovered_song_path):
 		return
 
-	# Only start one preview. Pass the hovered song path.
-	start_song_preview(hovered_song_path)
+	request_song_preview(hovered_song_path)
 
 
-func start_song_preview(song_path: String) -> void:
+# --------------------------------------------------
+# REQUEST A SONG PREVIEW
+# --------------------------------------------------
 
-	# Stop any currently playing preview first.
-	stop_song_preview(false)
+func request_song_preview(song_path: String) -> void:
+
+	if is_song_locked(song_path):
+		return
+
+	if preview_song_instance != null and pending_preview_path == song_path:
+		return
+
+	pending_preview_path = song_path
+
+	# If a transition is already happening, keep the latest request.
+	if preview_transition_running:
+		return
+
+	preview_transition_running = true
+
+	preview_duration_timer.stop()
+	preview_gap_timer.stop()
+
+	if preview_song_instance != null:
+
+		_fade_out_current_preview()
+
+	else:
+
+		# No current song: wait three seconds before starting.
+		preview_gap_timer.start(PREVIEW_GAP)
+
+
+# --------------------------------------------------
+# PLAY A PREVIEW
+# --------------------------------------------------
+
+func _play_preview(song_path: String) -> void:
+
+	if song_path == "":
+		preview_transition_running = false
+		return
+
+	if is_song_locked(song_path):
+		preview_transition_running = false
+		return
 
 	var song_resource = load(song_path)
 
 	if song_resource == null:
 		push_warning("Could not load preview: " + song_path)
+		preview_transition_running = false
 		return
 
 	if not song_resource is ChirpEvent:
 		push_warning("The selected resource is not a ChirpEvent.")
+		preview_transition_running = false
 		return
 
 	var event := song_resource as ChirpEvent
 
 	if event.sheet_mode != ChirpEvent.SheetMode.TIMELINE:
 		push_warning("Preview requires a TIMELINE ChirpEvent.")
+		preview_transition_running = false
 		return
 
 	var instance: ChirpEventInstance = Chirp.create_instance(event)
 
 	if instance == null:
 		push_warning("Could not create preview instance.")
+		preview_transition_running = false
 		return
 
 	preview_song_instance = instance
-	preview_beats_played = 0
-	preview_target_beats = 0
 
 	instance.volume = 0.0
-
-	instance.timeline_beat.connect(
-		_on_preview_timeline_beat.bind(instance)
-	)
-
-	instance.stopped.connect(
-		_on_preview_instance_stopped.bind(instance)
-	)
-
 	instance.start()
 
 	if not instance.is_playing():
 
 		instance.release()
 		preview_song_instance = null
+		preview_transition_running = false
 		return
 
 	preview_is_playing = true
+	preview_transition_running = false
+
+	# Fade in every preview.
+	if is_instance_valid(preview_fade_tween):
+		preview_fade_tween.kill()
 
 	preview_fade_tween = create_tween()
+
 	preview_fade_tween.tween_property(
 		instance,
 		"volume",
@@ -543,57 +683,136 @@ func start_song_preview(song_path: String) -> void:
 		PREVIEW_FADE_IN
 	)
 
-
-func _on_preview_timeline_beat(
-	_bar: int,
-	_beat: int,
-	_position: float,
-	_tempo: float,
-	time_signature: Vector2i,
-	instance: ChirpEventInstance
-) -> void:
-
-	if instance != preview_song_instance:
-		return
-
-	if not instance.is_valid():
-		return
-
-	preview_beats_played += 1
-
-	if preview_target_beats == 0:
-
-		var beats_per_bar := maxi(time_signature.x, 1)
-		preview_target_beats = PREVIEW_BARS * beats_per_bar
-
-	if preview_beats_played >= preview_target_beats:
-
-		stop_song_preview(true, PREVIEW_FADE_OUT)
+	# Start the 20-second timer after the preview begins.
+	preview_duration_timer.start(PREVIEW_DURATION)
 
 
-func stop_song_preview(
-	fade_out: bool = true,
-	fade_duration: float = PREVIEW_STOP_FADE
-) -> void:
+# --------------------------------------------------
+# FADE OUT CURRENT PREVIEW
+# --------------------------------------------------
 
-	if hover_timer != null:
-		hover_timer.stop()
+func _fade_out_current_preview() -> void:
 
 	var instance := preview_song_instance
 
-	preview_song_instance = null
-	preview_is_playing = false
-	preview_beats_played = 0
-	preview_target_beats = 0
-
 	if instance == null:
+		preview_gap_timer.start(PREVIEW_GAP)
 		return
 
 	if not instance.is_valid():
+
+		preview_song_instance = null
+		preview_is_playing = false
+
+		preview_gap_timer.start(PREVIEW_GAP)
 		return
+
+	# Cancel any fade-in that is still running.
+	if is_instance_valid(preview_fade_tween):
+		preview_fade_tween.kill()
+
+	var fade_out_tween := create_tween()
+
+	fade_out_tween.tween_property(
+		instance,
+		"volume",
+		0.0,
+		PREVIEW_FADE_OUT
+	)
+
+	fade_out_tween.finished.connect(
+		func() -> void:
+
+			if instance.is_valid():
+
+				instance.stop(false)
+				instance.release()
+
+			if preview_song_instance == instance:
+				preview_song_instance = null
+
+			preview_is_playing = false
+
+			# Wait three seconds after fading out.
+			preview_gap_timer.start(PREVIEW_GAP)
+	)
+
+
+# --------------------------------------------------
+# PREVIEW TIMER FINISHED
+# --------------------------------------------------
+
+func _on_preview_duration_timeout() -> void:
+
+	if preview_transition_running:
+		return
+
+	# Select another random unlocked song.
+	var next_song := _get_random_preview_path()
+
+	if next_song == "":
+		return
+
+	# Avoid selecting the same song if possible.
+	if next_song == pending_preview_path and preview_song_paths.size() > 1:
+
+		var choices := preview_song_paths.duplicate()
+		choices.erase(next_song)
+
+		if not choices.is_empty():
+			next_song = choices.pick_random()
+
+	pending_preview_path = next_song
+	preview_transition_running = true
+
+	_fade_out_current_preview()
+
+
+# --------------------------------------------------
+# THREE-SECOND GAP FINISHED
+# --------------------------------------------------
+
+func _on_preview_gap_timeout() -> void:
+
+	if pending_preview_path == "":
+		pending_preview_path = _get_random_preview_path()
+
+	if pending_preview_path == "":
+		preview_transition_running = false
+		return
+
+	var next_path := pending_preview_path
+
+	_play_preview(next_path)
+
+
+# --------------------------------------------------
+# STOP PREVIEW
+# --------------------------------------------------
+
+func stop_song_preview(fade_out: bool = false) -> void:
+
+	hover_timer.stop()
+	preview_duration_timer.stop()
+	preview_gap_timer.stop()
+
+	pending_preview_path = ""
+	preview_transition_running = false
+
+	if preview_song_instance == null:
+		preview_is_playing = false
+		return
+
+	var instance := preview_song_instance
+	preview_song_instance = null
+
+	preview_is_playing = false
 
 	if is_instance_valid(preview_fade_tween):
 		preview_fade_tween.kill()
+
+	if not instance.is_valid():
+		return
 
 	if not fade_out:
 
@@ -601,36 +820,22 @@ func stop_song_preview(
 		instance.release()
 		return
 
-	# Use a separate tween so a new preview cannot cancel this fade.
-	var fade_tween := create_tween()
+	var tween := create_tween()
 
-	fade_tween.tween_property(
+	tween.tween_property(
 		instance,
 		"volume",
 		0.0,
-		fade_duration
+		PREVIEW_FADE_OUT
 	)
 
-	fade_tween.finished.connect(
+	tween.finished.connect(
 		func() -> void:
 
 			if instance.is_valid():
 				instance.stop(false)
 				instance.release()
 	)
-
-
-func _on_preview_instance_stopped(
-	instance: ChirpEventInstance
-) -> void:
-
-	if instance == preview_song_instance:
-
-		preview_song_instance = null
-		preview_is_playing = false
-
-	if instance.is_valid():
-		instance.release()
 
 
 # --------------------------------------------------
@@ -677,6 +882,7 @@ func update_character_button() -> void:
 
 			character_cooldown_timer = Timer.new()
 			character_cooldown_timer.one_shot = true
+
 			add_child(character_cooldown_timer)
 
 			character_cooldown_timer.timeout.connect(
@@ -696,6 +902,7 @@ func update_character_button() -> void:
 
 
 func _on_character_cooldown_finished() -> void:
+
 	update_character_button()
 
 
@@ -705,7 +912,8 @@ func _on_character_cooldown_finished() -> void:
 
 func _on_song_like_button_pressed(song_path: String) -> void:
 
-	stop_song_preview()
+	stop_song_preview(true)
+
 	rate_panel.open_panel(song_path)
 
 
