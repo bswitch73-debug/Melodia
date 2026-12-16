@@ -18,7 +18,6 @@ var smoothed_audio_level: float = 0.0
 
 
 func _ready() -> void:
-	resized.connect(_update_responsive_parts)
 
 	instrument_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	instrument_button.focus_mode = Control.FOCUS_NONE
@@ -28,8 +27,6 @@ func _ready() -> void:
 
 	instrument_button.text = ""
 	instrument_button.show()
-
-	_update_responsive_parts()
 
 
 func _create_default_circle_style() -> void:
@@ -74,25 +71,6 @@ func _process(delta: float) -> void:
 
 	var scale_amount := 1.0 + smoothed_audio_level * audio_scale_amount
 	scale = Vector2.ONE * scale_amount
-
-
-func _update_responsive_parts() -> void:
-	if not is_instance_valid(instrument_button):
-		return
-
-	var circle_size := maxf(minf(size.x, size.y) - 2.0, 1.0)
-
-	instrument_button.custom_minimum_size = Vector2(circle_size, circle_size)
-	instrument_button.size = Vector2(circle_size, circle_size)
-	instrument_button.position = Vector2(
-		(size.x - circle_size) * 0.5,
-		(size.y - circle_size) * 0.5
-	)
-
-	instrument_button.add_theme_font_size_override(
-		"font_size",
-		clampi(floori(circle_size * 0.24), 8, 16)
-	)
 
 
 func _apply_button_style(style: StyleBoxFlat) -> void:
