@@ -531,11 +531,13 @@ func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_p
 	var bpm := maxf(credit.bpm.to_float(), 1.0)
 	var end_bar := maxi(credit.end_bar.to_int(), 1)
 
-	# The event and every sound block use the same BEATS-based timeline.
-	# end_bar is the TOTAL number of bars in the song, not the number of
-	# the final bar boundary. Bar 1 starts at beat 0, so 17 bars = 68 beats.
+	# end_bar is the BAR-LINE number where the loop ends.
+	# Bar 1 begins at beat 0, so an end bar of 9 means 8 complete bars,
+	# 17 means 16 bars, and 33 means 32 bars.
 	const BEATS_PER_BAR := 4
-	var loop_end_beat := float(end_bar * BEATS_PER_BAR)
+	var completed_bars := maxi(end_bar - 1, 1)
+	var loop_end_beat := float(completed_bars * BEATS_PER_BAR)
+	# Chirp converts this beat position to seconds using the BPM marker below.
 	var loop_duration_seconds := loop_end_beat * 60.0 / bpm
 
 	event.resource_name = credit.name
