@@ -14,7 +14,7 @@ corner_radius_top_right = 100
 corner_radius_bottom_right = 100
 corner_radius_bottom_left = 100
 shadow_color = Color(0, 0, 0, 1)
-shadow_size = 30
+shadow_size = 15
 
 [node name="Performer" type="Control" unique_id=147621340 groups=["song_screen"]]
 custom_minimum_size = Vector2(58, 42)
