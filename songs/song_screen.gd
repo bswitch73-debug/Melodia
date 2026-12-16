@@ -44,6 +44,7 @@ const PERFORMERS_PER_ROW: int = 5
 # Instrument rows
 
 @onready var instrument_grid_container: VBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer
+@onready var back_button: Button = $CanvasLayer/Control/BackButton
 
 # Performer rows
 
@@ -60,6 +61,9 @@ func _ready() -> void:
 
 	add_to_group("song_screen_controller")
 	add_to_group("song_screen")
+
+	if not back_button.pressed.is_connected(_on_back_button_pressed):
+		back_button.pressed.connect(_on_back_button_pressed)
 
 
 	# Allow character shadows to draw outside the container.
