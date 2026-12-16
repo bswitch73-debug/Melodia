@@ -107,8 +107,7 @@ var character_cooldown_timer: Timer
 
 func _ready() -> void:
 
-	# Keep the menu hidden until every bundled audio file has been loaded
-	# and briefly decoded by the audio engine.
+	# Keep the menu hidden while song resources are loaded.
 	screen.hide()
 	var loading_overlay := _create_loading_overlay()
 	example_button.hide()
@@ -152,9 +151,10 @@ func _ready() -> void:
 
 	_initialize_rewarded_ads()
 
-	await _preload_all_audio_files(loading_overlay)
-
+	# Let the loading screen render before loading the song resources.
+	await get_tree().process_frame
 	load_songs()
+
 	screen.show()
 	loading_overlay.queue_free()
 
@@ -188,65 +188,6 @@ func _create_loading_overlay() -> Control:
 	label.text = "Loading audio..."
 	overlay.add_child(label)
 	return overlay
-
-
-func _collect_audio_paths(path: String, output: Array[String]) -> void:
-	var entries := ResourceLoader.list_directory(path)
-	for entry in entries:
-		if entry.ends_with("/"):
-			_collect_audio_paths(path.path_join(entry.trim_suffix("/")), output)
-			continue
-
-		if entry.get_extension().to_lower() in AUDIO_EXTENSIONS:
-			output.append(path.path_join(entry))
-
-
-func _preload_all_audio_files(overlay: Control) -> void:
-	var audio_paths: Array[String] = []
-	_collect_audio_paths("res://audio", audio_paths)
-	audio_paths.sort()
-
-	var loading_label := overlay.get_node("LoadingLabel") as Label
-	# Use a dedicated muted bus so preloading cannot be heard at all.
-	var preload_bus_name: StringName = &"MelodiaPreloadMute"
-	AudioServer.add_bus()
-	var preload_bus_index := AudioServer.bus_count - 1
-	AudioServer.set_bus_name(preload_bus_index, preload_bus_name)
-	AudioServer.set_bus_send(preload_bus_index, &"Master")
-	AudioServer.set_bus_mute(preload_bus_index, true)
-
-	var silent_player := AudioStreamPlayer.new()
-	silent_player.name = "SilentAudioPreloader"
-	silent_player.bus = preload_bus_name
-	add_child(silent_player)
-
-	print("Starting audio preload: ", audio_paths.size(), " files.")
-
-	for index in range(audio_paths.size()):
-		var audio_path := audio_paths[index]
-		loading_label.text = "Loading audio %d / %d\n%s" % [
-			index + 1,
-			audio_paths.size(),
-			audio_path.get_file()
-		]
-		await get_tree().process_frame
-
-		var stream := load(audio_path) as AudioStream
-		if stream == null:
-			push_warning("Audio preload failed: " + audio_path)
-			continue
-
-		# Exercise the stream decoder while the player is effectively muted.
-		silent_player.stop()
-		silent_player.stream = stream
-		silent_player.play()
-		await get_tree().create_timer(2.0).timeout
-		silent_player.stop()
-
-	silent_player.stop()
-	silent_player.free()
-	AudioServer.remove_bus(preload_bus_index)
-	print("Audio preload finished. Loaded ", audio_paths.size(), " audio files.")
 
 
 # --------------------------------------------------
