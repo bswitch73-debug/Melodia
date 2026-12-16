@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_nhsjd")
-bpm = "170"
-name = "Campagne"
+bpm = "142"
+name = "Crash_Out"
 artist = "Rookie"
-ganre = "RnB"
+ganre = "EDM"
 end_bar = "17"
 metadata/_custom_type_script = "uid://daqbj7c8k2u54"

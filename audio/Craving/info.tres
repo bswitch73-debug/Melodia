@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_nhsjd")
-bpm = "130"
-name = "Bloom"
+bpm = "68"
+name = "Craving"
 artist = "Rookie"
 ganre = "Ambience"
 end_bar = "17"
