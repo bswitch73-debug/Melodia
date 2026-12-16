@@ -257,7 +257,12 @@ func load_song() -> void:
 		push_error("No song path was selected from the Main screen.")
 		return
 
-	var loaded_song = load(selected_song_path)
+	# Main.gd creates this ChirpEvent from the audio folder at startup.
+	# Keep a file-loading fallback for older projects that still select a .tres event.
+	var loaded_song: Variant = Global.selected_song_event
+
+	if loaded_song == null:
+		loaded_song = load(selected_song_path)
 
 	if loaded_song == null:
 		push_error("Could not load song: " + selected_song_path)
