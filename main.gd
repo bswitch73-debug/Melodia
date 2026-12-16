@@ -6,6 +6,8 @@ extends CanvasLayer
 # NODE REFERENCES
 # --------------------------------------------------
 
+@onready var screen: Control = $screen
+
 @onready var playButton: Button = $screen/HBoxContainer/VBoxContainer/PlayButton
 @onready var SettingsButton: Button = $screen/HBoxContainer/VBoxContainer/SettingsButton
 @onready var CreditsButton: Button = $screen/HBoxContainer/VBoxContainer/CreditsButton
