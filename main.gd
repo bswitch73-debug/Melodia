@@ -82,6 +82,9 @@ var preview_transition_running := false
 const USE_TEST_ADS := true
 
 const TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"
+# Set this to the rewarded ad unit ID from your AdMob account before release.
+# Keep USE_TEST_ADS enabled during development and device testing.
+const LIVE_REWARDED_AD_UNIT_ID := ""
 
 var ads_initialized := false
 
@@ -203,10 +206,6 @@ func _initialize_rewarded_ads() -> void:
 		print("AdMob only works in the Android export.")
 		return
 
-	if not USE_TEST_ADS:
-		print("Test ads are disabled.")
-		return
-
 	var init_listener := OnInitializationCompleteListener.new()
 
 	init_listener.on_initialization_complete = func(status: InitializationStatus) -> void:
@@ -225,7 +224,7 @@ func _get_rewarded_ad_unit_id() -> String:
 	if USE_TEST_ADS:
 		return TEST_REWARDED_AD_UNIT_ID
 
-	return ""
+	return LIVE_REWARDED_AD_UNIT_ID
 
 
 # --------------------------------------------------
@@ -249,7 +248,9 @@ func _load_rewarded_ad() -> void:
 	var unit_id := _get_rewarded_ad_unit_id()
 
 	if unit_id.is_empty():
-		push_warning("No rewarded ad unit ID is configured.")
+		push_warning("No rewarded ad unit ID is configured. Add the live rewarded unit ID in main.gd.")
+		pending_reward_type = ""
+		pending_reward_id = ""
 		return
 
 	rewarded_ad_is_loading = true
@@ -296,18 +297,22 @@ func _on_rewarded_ad_requested(
 	reward_id: String
 ) -> void:
 
-	if not ads_initialized:
-		print("AdMob has not initialized yet.")
+	if OS.get_name() != "Android":
+		print("Rewarded ads are only available in the Android export.")
 		return
 
 	if pending_reward_type != "":
 		print("An ad request is already waiting.")
 		return
 
+	# Keep the request while the SDK initializes or the ad loads.
 	pending_reward_type = reward_type
 	pending_reward_id = reward_id
-
 	reward_was_earned = false
+
+	if not ads_initialized:
+		print("AdMob is initializing. The reward request has been queued.")
+		return
 
 	if is_instance_valid(rewarded_ad):
 		_show_rewarded_ad()
@@ -975,7 +980,7 @@ func _on_reward_unlocked(
 			load_songs()
 
 
-func update_character_button() -> void:
+	Global.refresh_character_unlock_state()
 
 	if not is_node_ready():
 		return
