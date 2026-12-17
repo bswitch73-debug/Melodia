@@ -172,7 +172,6 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 
 [node name="PerformerArea3" type="HBoxContainer" parent="MainLayout/Control2/MarginContainer/VBoxContainer" unique_id=12827895]
-visible = false
 layout_mode = 2
 theme_override_constants/separation = 80
 alignment = 1
@@ -218,7 +217,10 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 
 [node name="MarginContainer" type="MarginContainer" parent="MainLayout" unique_id=540759459]
+<<<<<<< HEAD
 visible = true
+=======
+>>>>>>> 026ad67 (Update Melodia)
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 size_flags_vertical = 3

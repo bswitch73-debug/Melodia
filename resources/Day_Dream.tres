@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="ChirpEvent" format=3 uid="uid://e3vevjr66nq3"]
+
+[ext_resource type="Script" uid="uid://clpamb1o6urh" path="res://addons/chirp/resources/chirp_automation.gd" id="1_n5ryn"]
+[ext_resource type="Script" uid="uid://b7yhg6i45p25p" path="res://addons/chirp/resources/chirp_instrument.gd" id="2_2pfnk"]
+[ext_resource type="Script" uid="uid://datf4o8lj1x7f" path="res://addons/chirp/resources/chirp_marker.gd" id="3_7f30g"]
+[ext_resource type="AudioStream" uid="uid://epnbi2812mse" path="res://audio/Day_Dream/Bass.mp3" id="3_pahv8"]
+[ext_resource type="AudioStream" uid="uid://bjjnd1e6gf73" path="res://audio/Day_Dream/Chimes.mp3" id="4_g4m6j"]
+[ext_resource type="Script" uid="uid://1wv507u2d2r0" path="res://addons/chirp/resources/chirp_lfo.gd" id="4_h1gds"]
+[ext_resource type="Script" uid="uid://cpn7bgxrt8srh" path="res://addons/chirp/resources/chirp_parameter.gd" id="5_1db7j"]
+[ext_resource type="AudioStream" uid="uid://clnvlff8w5b2p" path="res://audio/Day_Dream/Drums.mp3" id="5_53xcs"]
+[ext_resource type="AudioStream" uid="uid://uakqw6uwhirp" path="res://audio/Day_Dream/Guitar.mp3" id="6_ktyns"]
+[ext_resource type="Script" uid="uid://ctg6uoo86vonq" path="res://addons/chirp/resources/chirp_event.gd" id="6_qq0fv"]
+[ext_resource type="AudioStream" uid="uid://2hdmmmlvt0sk" path="res://audio/Day_Dream/Hihat.mp3" id="7_2divg"]
+[ext_resource type="AudioStream" uid="uid://haalvbf0da5i" path="res://audio/Day_Dream/Horns.mp3" id="8_u1hvl"]
+[ext_resource type="AudioStream" uid="uid://ietmm2gpb521" path="res://audio/Day_Dream/Keys.mp3" id="9_4urc2"]
+[ext_resource type="AudioStream" uid="uid://hu23q71doemx" path="res://audio/Day_Dream/Kick.mp3" id="10_l820c"]
+[ext_resource type="AudioStream" uid="uid://tacsv1bdw00f" path="res://audio/Day_Dream/Open_Hihat.mp3" id="11_k63nl"]
+[ext_resource type="AudioStream" uid="uid://bm7ohd7cync7x" path="res://audio/Day_Dream/Percussion.mp3" id="12_s27ic"]
+[ext_resource type="AudioStream" uid="uid://bm3a8jvdpt5rk" path="res://audio/Day_Dream/Perc_1.mp3" id="13_n1asq"]
+[ext_resource type="AudioStream" uid="uid://bqqit1je0p64i" path="res://audio/Day_Dream/Perc_2.mp3" id="14_r5vr2"]
+[ext_resource type="AudioStream" uid="uid://bioxdjgprfhwx" path="res://audio/Day_Dream/Piano.mp3" id="15_mbuuc"]
+[ext_resource type="AudioStream" uid="uid://dyhlsql87hjl5" path="res://audio/Day_Dream/Rhodes.mp3" id="16_5an2p"]
+[ext_resource type="AudioStream" uid="uid://fk3yvjrjsbdc" path="res://audio/Day_Dream/Snare_1.mp3" id="17_ibimv"]
+[ext_resource type="AudioStream" uid="uid://khdxruapc34f" path="res://audio/Day_Dream/Snare_2.mp3" id="18_cyi0r"]
+[ext_resource type="AudioStream" uid="uid://dep5awatlkelh" path="res://audio/Day_Dream/Strings.mp3" id="19_o8uvi"]
+[ext_resource type="AudioStream" uid="uid://dojxh23jyl4k8" path="res://audio/Day_Dream/Tone.mp3" id="20_ns3vc"]
+
+[sub_resource type="Resource" id="Resource_tamxx"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("3_pahv8")])
+
+[sub_resource type="Resource" id="Resource_h4e6q"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("4_g4m6j")])
+
+[sub_resource type="Resource" id="Resource_1p5on"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("5_53xcs")])
+
+[sub_resource type="Resource" id="Resource_fc10w"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("6_ktyns")])
+
+[sub_resource type="Resource" id="Resource_igvkw"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("7_2divg")])
+
+[sub_resource type="Resource" id="Resource_0q4ri"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("8_u1hvl")])
+
+[sub_resource type="Resource" id="Resource_kgrba"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("9_4urc2")])
+
+[sub_resource type="Resource" id="Resource_qvegp"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("10_l820c")])
+
+[sub_resource type="Resource" id="Resource_nkni4"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("11_k63nl")])
+
+[sub_resource type="Resource" id="Resource_x0o7y"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("12_s27ic")])
+
+[sub_resource type="Resource" id="Resource_13udf"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("13_n1asq")])
+
+[sub_resource type="Resource" id="Resource_a2wlp"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("14_r5vr2")])
+
+[sub_resource type="Resource" id="Resource_6jogb"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("15_mbuuc")])
+
+[sub_resource type="Resource" id="Resource_sh7ey"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("16_5an2p")])
+
+[sub_resource type="Resource" id="Resource_y8qmw"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("17_ibimv")])
+
+[sub_resource type="Resource" id="Resource_3352g"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("18_cyi0r")])
+
+[sub_resource type="Resource" id="Resource_2x3pd"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("19_o8uvi")])
+
+[sub_resource type="Resource" id="Resource_0xfys"]
+script = ExtResource("2_2pfnk")
+streams = Array[AudioStream]([ExtResource("20_ns3vc")])
+
+[sub_resource type="Resource" id="Resource_r8u3y"]
+script = ExtResource("3_7f30g")
+kind = 1
+bpm = 76.0
+
+[sub_resource type="Resource" id="Resource_46x4x"]
+script = ExtResource("3_7f30g")
+kind = 2
+end = 50.568
+
+[resource]
+script = ExtResource("6_qq0fv")
+instruments = Array[ExtResource("2_2pfnk")]([SubResource("Resource_tamxx"), SubResource("Resource_h4e6q"), SubResource("Resource_1p5on"), SubResource("Resource_fc10w"), SubResource("Resource_igvkw"), SubResource("Resource_0q4ri"), SubResource("Resource_kgrba"), SubResource("Resource_qvegp"), SubResource("Resource_nkni4"), SubResource("Resource_x0o7y"), SubResource("Resource_13udf"), SubResource("Resource_a2wlp"), SubResource("Resource_6jogb"), SubResource("Resource_sh7ey"), SubResource("Resource_y8qmw"), SubResource("Resource_3352g"), SubResource("Resource_2x3pd"), SubResource("Resource_0xfys")])
+sheet_mode = 2
+markers = Array[ExtResource("3_7f30g")]([SubResource("Resource_r8u3y"), SubResource("Resource_46x4x")])
+metadata/_custom_type_script = "uid://ctg6uoo86vonq"
