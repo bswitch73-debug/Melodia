@@ -20,6 +20,7 @@ func _ready() -> void:
 
 
 func request_character_unlock() -> void:
+	refresh_character_unlock_state()
 	if is_character_reward_on_cooldown():
 		return
 
@@ -28,6 +29,14 @@ func request_character_unlock() -> void:
 
 func is_character_reward_on_cooldown() -> bool:
 	return Time.get_unix_time_from_system() < character_ad_cooldown_until
+
+
+func refresh_character_unlock_state() -> bool:
+	var should_be_unlocked := is_character_reward_on_cooldown()
+	if characters_unlocked != should_be_unlocked:
+		characters_unlocked = should_be_unlocked
+		save_unlocks()
+	return characters_unlocked
 
 
 func request_song_unlock(song_path: String) -> void:
@@ -48,7 +57,7 @@ func grant_rewarded_unlock(
 
 	match reward_type:
 		"characters":
-			characters_unlocked = false
+			characters_unlocked = true
 			character_ad_cooldown_until = int(
 				Time.get_unix_time_from_system()
 			) + CHARACTER_AD_COOLDOWN_SECONDS
@@ -101,15 +110,18 @@ func save_unlocks() -> void:
 func load_unlocks() -> void:
 	var config := ConfigFile.new()
 	var load_error := config.load(SAVE_PATH)
+	var needs_migration := false
 
-	# Migrate existing unlocks from the old location without losing progress.
+	# Read the legacy file first. Do not save defaults over it before
+	# its existing unlock data has been copied into memory.
 	if load_error != OK:
 		load_error = config.load(LEGACY_SAVE_PATH)
 		if load_error != OK:
+			characters_unlocked = false
+			character_ad_cooldown_until = 0
+			unlocked_songs.clear()
 			return
-		save_unlocks()
-
-	characters_unlocked = false
+		needs_migration = true
 
 	character_ad_cooldown_until = int(
 		config.get_value(
@@ -118,6 +130,10 @@ func load_unlocks() -> void:
 			0
 		)
 	)
+
+	# The character reward remains active for the full cooldown period,
+	# including after the app is closed and reopened.
+	characters_unlocked = is_character_reward_on_cooldown()
 
 	var saved_songs: Array = config.get_value(
 		"unlocks",
@@ -129,3 +145,6 @@ func load_unlocks() -> void:
 
 	for song in saved_songs:
 		unlocked_songs.append(str(song))
+
+	if needs_migration:
+		save_unlocks()
