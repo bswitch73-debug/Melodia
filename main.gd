@@ -174,6 +174,8 @@ func _start_initial_random_preview() -> void:
 	var random_path := _get_random_preview_path()
 
 	if random_path != "":
+		# Track the initial song so the next automatic preview can avoid repeating it.
+		pending_preview_path = random_path
 		_play_preview(random_path)
 
 
