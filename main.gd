@@ -44,6 +44,10 @@ const LOCKED_SONG_OPACITY := 0.70
 
 const MIN_BUTTON_WIDTH := 240.0
 const GRID_HORIZONTAL_SEPARATION := 9.0
+const GRID_VERTICAL_SEPARATION := 19.0
+const PREFERRED_BUTTON_HEIGHT := 190.0
+const MAX_VISIBLE_GRID_ROWS := 6
+const GENRE_HEADING_HEIGHT := 45.0
 
 
 # --------------------------------------------------
@@ -404,20 +408,68 @@ func _on_song_scroll_resized() -> void:
 func update_grid_columns() -> void:
 
 	var available_width := song_scroll.size.x
+	var available_height := song_scroll.size.y
 
-	if available_width <= 0.0:
+	if available_width <= 0.0 or available_height <= 0.0:
 		return
 
+	# Keep the existing width-based column calculation.
 	var calculated_columns := maxi(1, int(floor(
 		(available_width + GRID_HORIZONTAL_SEPARATION) /
 		(MIN_BUTTON_WIDTH + GRID_HORIZONTAL_SEPARATION)
 	)))
 
+	# Work out how many rows can fit vertically on this screen.
+	# The heading area is excluded because every genre has its own title.
+	var usable_height := maxf(
+		1.0,
+		available_height - GENRE_HEADING_HEIGHT
+	)
+
+	var maximum_rows_that_fit := clampi(
+		int(floor(
+			(usable_height + GRID_VERTICAL_SEPARATION) /
+			(PREFERRED_BUTTON_HEIGHT + GRID_VERTICAL_SEPARATION)
+		)),
+		1,
+		MAX_VISIBLE_GRID_ROWS
+	)
+
 	# The outer grid holds genre sections; each genre has its own song grid.
 	song_grid.columns = 1
-	for genre_grid in genre_grids.values():
-		if is_instance_valid(genre_grid):
-			genre_grid.columns = calculated_columns
+
+	for genre_grid_value in genre_grids.values():
+
+		var genre_grid := genre_grid_value as GridContainer
+		if not is_instance_valid(genre_grid):
+			continue
+
+		genre_grid.columns = calculated_columns
+
+		var song_count := genre_grid.get_child_count()
+		if song_count <= 0:
+			continue
+
+		# If there are only a few songs, use the whole available height.
+		# If there are more, keep the visible rows at the screen's capacity
+		# and let the ScrollContainer show the remaining rows underneath.
+		var rows_needed := int(ceil(
+			float(song_count) / float(calculated_columns)
+		))
+		var rows_to_fit := mini(rows_needed, maximum_rows_that_fit)
+
+		var row_gaps := float(maxi(rows_to_fit - 1, 0)) * GRID_VERTICAL_SEPARATION
+		var button_height := maxf(
+			80.0,
+			(usable_height - row_gaps) / float(rows_to_fit)
+		)
+
+		for song_button in genre_grid.get_children():
+
+			if song_button is Button:
+				var button := song_button as Button
+				button.custom_minimum_size.y = button_height
+				button.custom_maximum_size.y = button_height
 
 
 # --------------------------------------------------
