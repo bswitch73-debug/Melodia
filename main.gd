@@ -483,6 +483,7 @@ func scan_song_directory(path: String) -> void:
 			continue
 
 		var credit := credit_resource as SongCredit
+		var chirp_event := chirp_resource as ChirpEvent
 		var display_name := credit.name.strip_edges()
 		if display_name.is_empty():
 			display_name = song_folder_name
@@ -491,13 +492,19 @@ func scan_song_directory(path: String) -> void:
 		if genre.is_empty():
 			genre = "Uncategorized"
 
+		# Keep the info.tres details attached to this manually authored event
+		# so preview labels can use the same metadata as the song card.
+		chirp_event.set_meta("song_name", display_name)
+		chirp_event.set_meta("artist", credit.artist.strip_edges())
+		chirp_event.set_meta("genre", genre)
+
 		discovered_songs.append({
 			"path": audio_folder_path,
 			"resource_path": chirp_path,
 			"name": display_name,
 			"artist": credit.artist.strip_edges(),
 			"genre": genre,
-			"event": chirp_resource as ChirpEvent
+			"event": chirp_event
 		})
 
 	# Also search subfolders in case you organize Chirp resources into folders.
@@ -754,9 +761,9 @@ func _play_preview(song_path: String) -> void:
 
 	preview_song_instance = instance
 
-	var preview_name := str(event.get("song_name"))
+	var preview_name := str(event.get_meta("song_name", ""))
 	if preview_name.is_empty():
-		preview_name = song_path.get_file().get_basename()
+		preview_name = song_path.get_file()
 	preview_label.text = preview_name
 
 	instance.volume = 0.0
