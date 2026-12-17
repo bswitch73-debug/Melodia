@@ -34,6 +34,7 @@ var discovered_songs: Array[Dictionary] = []
 # --------------------------------------------------
 
 @export var locked_song_paths: Array[String] = []
+@export var enable_random_song_locks: bool = true
 
 const RANDOM_LOCK_PERCENTAGE := 0.70
 const SONG_LOCK_SAVE_PATH := "user://song_locks.cfg"
@@ -480,6 +481,11 @@ func load_songs() -> void:
 
 
 func _load_or_generate_song_locks() -> void:
+
+	# Inspector toggle: disable automatic random locks without deleting the save.
+	if not enable_random_song_locks:
+		locked_song_paths.clear()
+		return
 
 	var available_paths: Array[String] = []
 
