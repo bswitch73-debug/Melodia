@@ -45,9 +45,7 @@ const LOCKED_SONG_OPACITY := 0.70
 const MIN_BUTTON_WIDTH := 240.0
 const GRID_HORIZONTAL_SEPARATION := 9.0
 const GRID_VERTICAL_SEPARATION := 19.0
-const PREFERRED_BUTTON_HEIGHT := 190.0
-const MAX_VISIBLE_GRID_ROWS := 6
-const GENRE_HEADING_HEIGHT := 45.0
+const BUTTON_HEIGHT := 250.0
 
 
 # --------------------------------------------------
@@ -408,36 +406,19 @@ func _on_song_scroll_resized() -> void:
 func update_grid_columns() -> void:
 
 	var available_width := song_scroll.size.x
-	var available_height := song_scroll.size.y
 
-	if available_width <= 0.0 or available_height <= 0.0:
+	if available_width <= 0.0:
 		return
 
-	# Keep the existing width-based column calculation.
+	# Calculate columns from the available width. The grid and cards fill
+	# horizontally, but every card keeps the fixed 250-pixel height.
 	var calculated_columns := maxi(1, int(floor(
 		(available_width + GRID_HORIZONTAL_SEPARATION) /
 		(MIN_BUTTON_WIDTH + GRID_HORIZONTAL_SEPARATION)
 	)))
 
-	# Work out how many rows can fit vertically on this screen.
-	# The heading area is excluded because every genre has its own title.
-	var usable_height := maxf(
-		1.0,
-		available_height - GENRE_HEADING_HEIGHT
-	)
-
-	var maximum_rows_that_fit := clampi(
-		int(floor(
-			(usable_height + GRID_VERTICAL_SEPARATION) /
-			(PREFERRED_BUTTON_HEIGHT + GRID_VERTICAL_SEPARATION)
-		)),
-		1,
-		MAX_VISIBLE_GRID_ROWS
-	)
-
-	# The outer grid holds genre sections. Keep it at its content height;
-	# the ScrollContainer, not the grid, handles overflow.
 	song_grid.columns = 1
+	song_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	song_grid.size_flags_vertical = 0
 
 	for genre_grid_value in genre_grids.values():
@@ -447,36 +428,18 @@ func update_grid_columns() -> void:
 			continue
 
 		genre_grid.columns = calculated_columns
+		genre_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		genre_grid.size_flags_vertical = 0
-
-		var song_count := genre_grid.get_child_count()
-		if song_count <= 0:
-			continue
-
-		# If there are only a few songs, use the whole available height.
-		# If there are more, keep the visible rows at the screen's capacity
-		# and let the ScrollContainer show the remaining rows underneath.
-		var rows_needed := int(ceil(
-			float(song_count) / float(calculated_columns)
-		))
-		var rows_to_fit := mini(rows_needed, maximum_rows_that_fit)
-
-		var row_gaps := float(maxi(rows_to_fit - 1, 0)) * GRID_VERTICAL_SEPARATION
-		var button_height := maxf(
-			80.0,
-			(usable_height - row_gaps) / float(rows_to_fit)
-		)
 
 		for song_button in genre_grid.get_children():
 
 			if song_button is Button:
 				var button := song_button as Button
-				button.custom_minimum_size.y = button_height
-				button.custom_maximum_size.y = button_height
-				# Buttons keep their calculated height; they must not expand
-				# vertically and force the whole grid to stretch.
+				button.custom_minimum_size.y = BUTTON_HEIGHT
+				button.custom_maximum_size.y = BUTTON_HEIGHT
+				button.custom_maximum_size.x = 0.0
+				button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				button.size_flags_vertical = 0
-
 
 # --------------------------------------------------
 # LOAD SONGS
@@ -656,7 +619,9 @@ func create_song_button(song_data: Dictionary) -> void:
 
 	new_button.name = song_name.validate_node_name()
 	new_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	new_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	new_button.size_flags_vertical = 0
+	new_button.custom_maximum_size.x = 0.0
 
 	var locked := is_song_locked(song_path)
 	new_button.text = song_name + ("  🔒" if locked else "")
