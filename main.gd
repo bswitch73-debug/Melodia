@@ -45,7 +45,8 @@ const LOCKED_SONG_OPACITY := 0.70
 const MIN_BUTTON_WIDTH := 240.0
 const GRID_HORIZONTAL_SEPARATION := 9.0
 const GRID_VERTICAL_SEPARATION := 19.0
-const BUTTON_HEIGHT := 250.0
+const BUTTON_WIDTH := 240.0
+const BUTTON_HEIGHT := 200.0
 
 
 # --------------------------------------------------
@@ -435,10 +436,9 @@ func update_grid_columns() -> void:
 
 			if song_button is Button:
 				var button := song_button as Button
-				button.custom_minimum_size.y = BUTTON_HEIGHT
-				button.custom_maximum_size.y = BUTTON_HEIGHT
-				button.custom_maximum_size.x = 0.0
-				button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				button.custom_minimum_size = Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
+				button.custom_maximum_size = Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
+				button.size_flags_horizontal = 0
 				button.size_flags_vertical = 0
 
 # --------------------------------------------------
@@ -619,9 +619,10 @@ func create_song_button(song_data: Dictionary) -> void:
 
 	new_button.name = song_name.validate_node_name()
 	new_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	new_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	new_button.custom_minimum_size = Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
+	new_button.custom_maximum_size = Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
+	new_button.size_flags_horizontal = 0
 	new_button.size_flags_vertical = 0
-	new_button.custom_maximum_size.x = 0.0
 
 	var locked := is_song_locked(song_path)
 	new_button.text = song_name + ("  🔒" if locked else "")
