@@ -35,6 +35,9 @@ var discovered_songs: Array[Dictionary] = []
 
 @export var locked_song_paths: Array[String] = []
 
+const RANDOM_LOCK_PERCENTAGE := 0.70
+const SONG_LOCK_SAVE_PATH := "user://song_locks.cfg"
+
 const LOCKED_SONG_OPACITY := 0.70
 
 
@@ -467,10 +470,73 @@ func load_songs() -> void:
 		return str(a.get("name", "")).to_lower() < str(b.get("name", "")).to_lower()
 	)
 
+	# Restore the saved random locks, or generate them on the first launch.
+	_load_or_generate_song_locks()
+
 	for song_data in discovered_songs:
 		create_song_button(song_data)
 
 	call_deferred("update_grid_columns")
+
+
+func _load_or_generate_song_locks() -> void:
+
+	var available_paths: Array[String] = []
+
+	for song_data in discovered_songs:
+		var path := str(song_data.get("path", ""))
+		if not path.is_empty() and not available_paths.has(path):
+			available_paths.append(path)
+
+	var config := ConfigFile.new()
+	var load_error := config.load(SONG_LOCK_SAVE_PATH)
+	var has_saved_locks := (
+		load_error == OK
+		and config.has_section_key("song_locks", "locked_paths")
+	)
+
+	var saved_paths: Array = []
+
+	if has_saved_locks:
+		saved_paths = config.get_value("song_locks", "locked_paths", [])
+		locked_song_paths.clear()
+
+		for saved_path in saved_paths:
+			var path := str(saved_path)
+			if available_paths.has(path) and not locked_song_paths.has(path):
+				locked_song_paths.append(path)
+
+	else:
+		locked_song_paths.clear()
+
+	# Keep existing saved locks. If new songs were added, randomly lock enough
+	# additional songs to maintain the configured percentage.
+	var target_locked_count := int(ceil(
+		float(available_paths.size()) * RANDOM_LOCK_PERCENTAGE
+	))
+
+	var candidates: Array[String] = []
+
+	for path in available_paths:
+		if not locked_song_paths.has(path):
+			candidates.append(path)
+
+	candidates.shuffle()
+
+	while locked_song_paths.size() < target_locked_count and not candidates.is_empty():
+		locked_song_paths.append(candidates.pop_back())
+
+	_save_song_locks()
+
+
+func _save_song_locks() -> void:
+
+	var config := ConfigFile.new()
+	config.set_value("song_locks", "locked_paths", locked_song_paths)
+
+	var error := config.save(SONG_LOCK_SAVE_PATH)
+	if error != OK:
+		push_error("Could not save random song locks. Error: " + str(error))
 
 
 func scan_song_directory(path: String) -> void:
