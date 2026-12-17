@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ChirpEvent" format=3 uid="uid://hopwbp8eqbjx"]
+
+[ext_resource type="Script" uid="uid://clpamb1o6urh" path="res://addons/chirp/resources/chirp_automation.gd" id="1_pq36x"]
+[ext_resource type="Script" uid="uid://b7yhg6i45p25p" path="res://addons/chirp/resources/chirp_instrument.gd" id="2_nyawe"]
+[ext_resource type="AudioStream" uid="uid://cxyqy3pjte7o6" path="res://audio/Bloom/Pad.mp3" id="3_80a0u"]
+[ext_resource type="Script" uid="uid://datf4o8lj1x7f" path="res://addons/chirp/resources/chirp_marker.gd" id="3_rhkyi"]
+[ext_resource type="Script" uid="uid://1wv507u2d2r0" path="res://addons/chirp/resources/chirp_lfo.gd" id="4_pbl8a"]
+[ext_resource type="AudioStream" uid="uid://c74vakeyu5nyn" path="res://audio/Bloom/Piano.mp3" id="4_xks4x"]
+[ext_resource type="Script" uid="uid://cpn7bgxrt8srh" path="res://addons/chirp/resources/chirp_parameter.gd" id="5_80a0u"]
+[ext_resource type="AudioStream" uid="uid://cv6xum4letwm3" path="res://audio/Bloom/Texture.mp3" id="5_y5h7r"]
+[ext_resource type="AudioStream" uid="uid://dit1h1a3upda1" path="res://audio/Bloom/Vocal.mp3" id="6_mu5es"]
+[ext_resource type="Script" uid="uid://ctg6uoo86vonq" path="res://addons/chirp/resources/chirp_event.gd" id="6_xks4x"]
+
+[sub_resource type="Resource" id="Resource_cuuuq"]
+script = ExtResource("2_nyawe")
+streams = Array[AudioStream]([ExtResource("3_80a0u")])
+
+[sub_resource type="Resource" id="Resource_7dapf"]
+script = ExtResource("2_nyawe")
+streams = Array[AudioStream]([ExtResource("4_xks4x")])
+
+[sub_resource type="Resource" id="Resource_0so57"]
+script = ExtResource("2_nyawe")
+streams = Array[AudioStream]([ExtResource("5_y5h7r")])
+
+[sub_resource type="Resource" id="Resource_trw2v"]
+script = ExtResource("2_nyawe")
+streams = Array[AudioStream]([ExtResource("6_mu5es")])
+
+[sub_resource type="Resource" id="Resource_4k2il"]
+script = ExtResource("3_rhkyi")
+kind = 1
+bpm = 130.0
+
+[sub_resource type="Resource" id="Resource_6j1ys"]
+script = ExtResource("3_rhkyi")
+kind = 2
+end = 60.96
+
+[resource]
+script = ExtResource("6_xks4x")
+instruments = Array[ExtResource("2_nyawe")]([SubResource("Resource_cuuuq"), SubResource("Resource_7dapf"), SubResource("Resource_0so57"), SubResource("Resource_trw2v")])
+sheet_mode = 2
+markers = Array[ExtResource("3_rhkyi")]([SubResource("Resource_4k2il"), SubResource("Resource_6j1ys")])
+metadata/_custom_type_script = "uid://ctg6uoo86vonq"

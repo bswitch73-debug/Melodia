@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ChirpEvent" format=3 uid="uid://csgdkodw1o8rr"]
+
+[ext_resource type="Script" uid="uid://clpamb1o6urh" path="res://addons/chirp/resources/chirp_automation.gd" id="1_3hyny"]
+[ext_resource type="Script" uid="uid://b7yhg6i45p25p" path="res://addons/chirp/resources/chirp_instrument.gd" id="2_vo8qi"]
+[ext_resource type="AudioStream" uid="uid://try7hsxv5hpr" path="res://audio/Campagne/Bass.mp3" id="3_aoyjr"]
+[ext_resource type="Script" uid="uid://datf4o8lj1x7f" path="res://addons/chirp/resources/chirp_marker.gd" id="3_swwgw"]
+[ext_resource type="AudioStream" uid="uid://t822bjx37rlq" path="res://audio/Campagne/Hats.mp3" id="4_5p8h3"]
+[ext_resource type="Script" uid="uid://1wv507u2d2r0" path="res://addons/chirp/resources/chirp_lfo.gd" id="4_yhigq"]
+[ext_resource type="AudioStream" uid="uid://bbfgsqqygcj58" path="res://audio/Campagne/Kick.mp3" id="5_2jrl7"]
+[ext_resource type="Script" uid="uid://cpn7bgxrt8srh" path="res://addons/chirp/resources/chirp_parameter.gd" id="5_8ffvx"]
+[ext_resource type="Script" uid="uid://ctg6uoo86vonq" path="res://addons/chirp/resources/chirp_event.gd" id="6_1bagl"]
+[ext_resource type="AudioStream" uid="uid://07su71ikxoy5" path="res://audio/Campagne/Piano_1.mp3" id="6_o18ij"]
+[ext_resource type="AudioStream" uid="uid://dlqns0ufhur2f" path="res://audio/Campagne/Piano_2.mp3" id="7_ypjk1"]
+[ext_resource type="AudioStream" uid="uid://carrgx3bh7jdy" path="res://audio/Campagne/Piano_3.mp3" id="8_cvyqe"]
+[ext_resource type="AudioStream" uid="uid://dfhe3afhu8o1b" path="res://audio/Campagne/Rim.mp3" id="9_nu40i"]
+[ext_resource type="AudioStream" uid="uid://chq8nq2dh56h5" path="res://audio/Campagne/Vocal.mp3" id="10_c41cq"]
+
+[sub_resource type="Resource" id="Resource_g7jhl"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("3_aoyjr")])
+
+[sub_resource type="Resource" id="Resource_ywiun"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("4_5p8h3")])
+
+[sub_resource type="Resource" id="Resource_5xiix"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("5_2jrl7")])
+
+[sub_resource type="Resource" id="Resource_xx43l"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("6_o18ij")])
+
+[sub_resource type="Resource" id="Resource_8871q"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("7_ypjk1")])
+
+[sub_resource type="Resource" id="Resource_4v8kn"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("8_cvyqe")])
+
+[sub_resource type="Resource" id="Resource_h4ktx"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("9_nu40i")])
+
+[sub_resource type="Resource" id="Resource_7llrn"]
+script = ExtResource("2_vo8qi")
+streams = Array[AudioStream]([ExtResource("10_c41cq")])
+
+[sub_resource type="Resource" id="Resource_8iskh"]
+script = ExtResource("3_swwgw")
+kind = 1
+bpm = 170.0
+
+[sub_resource type="Resource" id="Resource_pgy2n"]
+script = ExtResource("3_swwgw")
+kind = 2
+end = 22.632
+
+[resource]
+script = ExtResource("6_1bagl")
+instruments = Array[ExtResource("2_vo8qi")]([SubResource("Resource_g7jhl"), SubResource("Resource_ywiun"), SubResource("Resource_5xiix"), SubResource("Resource_xx43l"), SubResource("Resource_8871q"), SubResource("Resource_4v8kn"), SubResource("Resource_h4ktx"), SubResource("Resource_7llrn")])
+sheet_mode = 2
+markers = Array[ExtResource("3_swwgw")]([SubResource("Resource_8iskh"), SubResource("Resource_pgy2n")])
+metadata/_custom_type_script = "uid://ctg6uoo86vonq"

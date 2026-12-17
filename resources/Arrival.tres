@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ChirpEvent" format=3 uid="uid://bqd23dicmoppt"]
+
+[ext_resource type="Script" uid="uid://clpamb1o6urh" path="res://addons/chirp/resources/chirp_automation.gd" id="1_opn2f"]
+[ext_resource type="Script" uid="uid://b7yhg6i45p25p" path="res://addons/chirp/resources/chirp_instrument.gd" id="2_geat2"]
+[ext_resource type="AudioStream" uid="uid://ch0kx2seoi80v" path="res://audio/Arrival/Lead.mp3" id="3_h7bdh"]
+[ext_resource type="Script" uid="uid://datf4o8lj1x7f" path="res://addons/chirp/resources/chirp_marker.gd" id="3_ygxf6"]
+[ext_resource type="Script" uid="uid://1wv507u2d2r0" path="res://addons/chirp/resources/chirp_lfo.gd" id="4_h7bdh"]
+[ext_resource type="AudioStream" uid="uid://dfgks7htxhjxv" path="res://audio/Arrival/Resampled.mp3" id="4_wy6sf"]
+[ext_resource type="Script" uid="uid://cpn7bgxrt8srh" path="res://addons/chirp/resources/chirp_parameter.gd" id="5_wy6sf"]
+[ext_resource type="AudioStream" uid="uid://q0s8xq6gtaw8" path="res://audio/Arrival/Vocal.mp3" id="5_yf8hm"]
+[ext_resource type="Script" uid="uid://ctg6uoo86vonq" path="res://addons/chirp/resources/chirp_event.gd" id="6_yf8hm"]
+
+[sub_resource type="Resource" id="Resource_7trb5"]
+script = ExtResource("2_geat2")
+streams = Array[AudioStream]([ExtResource("3_h7bdh")])
+
+[sub_resource type="Resource" id="Resource_t13ur"]
+script = ExtResource("2_geat2")
+streams = Array[AudioStream]([ExtResource("4_wy6sf")])
+
+[sub_resource type="Resource" id="Resource_pjpt0"]
+script = ExtResource("2_geat2")
+streams = Array[AudioStream]([ExtResource("5_yf8hm")])
+
+[sub_resource type="Resource" id="Resource_cuemt"]
+script = ExtResource("3_ygxf6")
+kind = 2
+position = 0.026642720633688555
+end = 35.256
+
+[sub_resource type="Resource" id="Resource_72b0u"]
+script = ExtResource("3_ygxf6")
+kind = 1
+bpm = 109.0
+
+[resource]
+script = ExtResource("6_yf8hm")
+instruments = Array[ExtResource("2_geat2")]([SubResource("Resource_7trb5"), SubResource("Resource_t13ur"), SubResource("Resource_pjpt0")])
+sheet_mode = 2
+markers = Array[ExtResource("3_ygxf6")]([SubResource("Resource_cuemt"), SubResource("Resource_72b0u")])
+metadata/_custom_type_script = "uid://ctg6uoo86vonq"

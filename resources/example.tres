@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChirpEvent" format=3 uid="uid://1h3mhr0uwnjr"]
+
+[ext_resource type="Script" uid="uid://clpamb1o6urh" path="res://addons/chirp/resources/chirp_automation.gd" id="1_qqngy"]
+[ext_resource type="Script" uid="uid://b7yhg6i45p25p" path="res://addons/chirp/resources/chirp_instrument.gd" id="2_wkcqe"]
+[ext_resource type="Script" uid="uid://datf4o8lj1x7f" path="res://addons/chirp/resources/chirp_marker.gd" id="3_d3eq5"]
+[ext_resource type="Script" uid="uid://1wv507u2d2r0" path="res://addons/chirp/resources/chirp_lfo.gd" id="4_5ti0k"]
+[ext_resource type="Script" uid="uid://cpn7bgxrt8srh" path="res://addons/chirp/resources/chirp_parameter.gd" id="5_rpd5u"]
+[ext_resource type="Script" uid="uid://ctg6uoo86vonq" path="res://addons/chirp/resources/chirp_event.gd" id="6_j4sse"]
+
+[resource]
+script = ExtResource("6_j4sse")
+sheet_mode = 2
+metadata/_custom_type_script = "uid://ctg6uoo86vonq"
