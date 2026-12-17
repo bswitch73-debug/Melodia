@@ -44,7 +44,7 @@ const PERFORMERS_PER_ROW: int = 5
 # Instrument rows
 
 @onready var instrument_grid_container: VBoxContainer = $MainLayout/MarginContainer/HBoxContainer/VBoxContainer
-@onready var back_button: Button = $CanvasLayer/Control/BackButton
+@onready var back_button: Button = $BackButton
 
 # Performer rows
 
