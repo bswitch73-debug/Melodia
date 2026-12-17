@@ -22,9 +22,6 @@ extends CanvasLayer
 @onready var example_button: Button = $screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer/ExampleButton
 @onready var preview_label: Label = $screen/HBoxContainer/VBoxContainer/preview
 
-const SONG_EVENT_SCRIPT = preload("res://audio/melodia_song_event.gd")
-const AUDIO_EXTENSIONS := ["mp3", "ogg", "wav"]
-
 var song_events_by_path: Dictionary = {}
 var genre_grids: Dictionary = {}
 var discovered_songs: Array[Dictionary] = []
@@ -107,9 +104,8 @@ var character_cooldown_timer: Timer
 
 func _ready() -> void:
 
-	# Keep the menu hidden while song resources are loaded.
+	# Hide the menu only while the song list is scanned.
 	screen.hide()
-	var loading_overlay := _create_loading_overlay()
 	example_button.hide()
 
 	song_scroll.resized.connect(_on_song_scroll_resized)
@@ -151,12 +147,8 @@ func _ready() -> void:
 
 	_initialize_rewarded_ads()
 
-	# Let the loading screen render before loading the song resources.
-	await get_tree().process_frame
 	load_songs()
-
 	screen.show()
-	loading_overlay.queue_free()
 
 	_setup_button_feedback(self)
 
@@ -164,30 +156,6 @@ func _ready() -> void:
 	call_deferred("_start_initial_random_preview")
 
 
-
-
-# --------------------------------------------------
-# STARTUP AUDIO PRELOAD
-# --------------------------------------------------
-
-func _create_loading_overlay() -> Control:
-	var overlay := ColorRect.new()
-	overlay.name = "AudioLoadingScreen"
-	overlay.color = Color(0.025, 0.025, 0.035, 1.0)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.z_index = 100
-	add_child(overlay)
-
-	var label := Label.new()
-	label.name = "LoadingLabel"
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 30)
-	label.add_theme_color_override("font_color", Color.WHITE)
-	label.text = "Loading audio..."
-	overlay.add_child(label)
-	return overlay
 
 
 # --------------------------------------------------
@@ -479,137 +447,78 @@ func load_songs() -> void:
 
 func scan_song_directory(path: String) -> void:
 
-	var entries := ResourceLoader.list_directory(path)
-	if entries.is_empty():
+	# The resources folder contains the manually authored Chirp events.
+	# Each event must have a matching folder under res://audio.
+	var directory := DirAccess.open(path)
+	if directory == null:
+		push_warning("Could not open Chirp resources folder: " + path)
 		return
 
-	var subfolders: Array[String] = []
-	var audio_paths: Array[String] = []
-	var credit: SongCredit = null
-
-	for entry in entries:
-		if entry.ends_with("/"):
-			subfolders.append(path.path_join(entry.trim_suffix("/")))
+	for file_name in directory.get_files():
+		var extension := file_name.get_extension().to_lower()
+		if extension != "tres" and extension != "res":
 			continue
 
-		var extension := entry.get_extension().to_lower()
-		var entry_path := path.path_join(entry)
-
-		if extension in AUDIO_EXTENSIONS:
-			audio_paths.append(entry_path)
-		elif extension == "tres":
-			var metadata_resource = load(entry_path)
-			if metadata_resource is SongCredit:
-				credit = metadata_resource as SongCredit
-
-	# A valid song folder has its SongCredit .tres and at least one audio stem.
-	if credit != null and not audio_paths.is_empty():
-		audio_paths.sort()
-		var event := _build_chirp_event(credit, audio_paths, path)
-		if event != null:
-			discovered_songs.append({
-				"path": path,
-				"name": credit.name.strip_edges() if not credit.name.strip_edges().is_empty() else path.get_file(),
-				"artist": credit.artist.strip_edges(),
-				"genre": credit.ganre.strip_edges() if not credit.ganre.strip_edges().is_empty() else "Uncategorized",
-				"event": event
-			})
-		return
-
-	# Keep searching nested folders until a song folder is found.
-	for subfolder in subfolders:
-		scan_song_directory(subfolder)
-
-
-func _build_chirp_event(credit: SongCredit, audio_paths: Array[String], folder_path: String) -> ChirpEvent:
-
-	var event := SONG_EVENT_SCRIPT.new() as ChirpEvent
-	if event == null:
-		push_error("Could not create Melodia Chirp event.")
-		return null
-
-	var bpm := maxf(credit.bpm.to_float(), 1.0)
-	var end_bar := maxi(credit.end_bar.to_int(), 1)
-
-	# end_bar is the BAR-LINE number where the loop ends.
-	# Bar 1 begins at beat 0, so an end bar of 9 means 8 complete bars,
-	# 17 means 16 bars, and 33 means 32 bars.
-	const BEATS_PER_BAR := 4
-	var completed_bars := maxi(end_bar - 1, 1)
-	var loop_end_beat := float(completed_bars * BEATS_PER_BAR)
-	# Chirp converts this beat position to seconds using the BPM marker below.
-	var loop_duration_seconds := loop_end_beat * 60.0 / bpm
-
-	event.resource_name = credit.name
-	event.set("song_name", credit.name)
-	event.set("artist", credit.artist)
-	event.set("genre", credit.ganre)
-	event.set("bpm", bpm)
-	event.set("end_bar", end_bar)
-	event.sheet_mode = ChirpEvent.SheetMode.TIMELINE
-	event.timeline_units = ChirpEvent.TimelineUnits.BEATS
-
-	# Every stem starts at beat 0 and its timeline block ends exactly
-	# at the loop-region boundary. Do not let it play past the loop.
-	for audio_path in audio_paths:
-		var stream = load(audio_path) as AudioStream
-		if stream == null:
-			push_warning("Could not load audio file: " + audio_path)
+		var chirp_path := path.path_join(file_name)
+		var chirp_resource = load(chirp_path)
+		if not chirp_resource is ChirpEvent:
 			continue
 
-		var instrument := ChirpInstrument.new()
-		instrument.kind = ChirpInstrument.Kind.SOUND
-		instrument.streams.append(stream)
-		instrument.start = 0.0
-		instrument.length = loop_end_beat
-		instrument.async_playback = false
-		# Do not enable instrument.loop. Chirp's timeline block and loop-region
-		# marker alone control when the stem starts, stops, and repeats.
+		var song_folder_name := file_name.get_basename()
+		var audio_folder_path := _find_matching_audio_folder(song_folder_name)
+		if audio_folder_path.is_empty():
+			push_warning(
+				"No matching audio folder for Chirp resource: " + song_folder_name
+			)
+			continue
 
-		event.instruments.append(instrument)
+		var info_path := audio_folder_path.path_join("info.tres")
+		if not ResourceLoader.exists(info_path):
+			push_warning("Missing info.tres in: " + audio_folder_path)
+			continue
 
-	if event.instruments.is_empty():
-		push_warning("No playable audio stems were found in: " + credit.name)
-		return null
+		var credit_resource = load(info_path)
+		if not credit_resource is SongCredit:
+			push_warning("info.tres is not a SongCredit resource: " + info_path)
+			continue
 
-	var tempo_marker := ChirpMarker.new()
-	tempo_marker.kind = ChirpMarker.Kind.TEMPO
-	tempo_marker.position = 0.0
-	tempo_marker.bpm = bpm
-	tempo_marker.beats_per_bar = BEATS_PER_BAR
-	tempo_marker.beat_unit = 4
-	event.markers.append(tempo_marker)
+		var credit := credit_resource as SongCredit
+		var display_name := credit.name.strip_edges()
+		if display_name.is_empty():
+			display_name = song_folder_name
 
-	var loop_marker := ChirpMarker.new()
-	loop_marker.kind = ChirpMarker.Kind.LOOP_REGION
-	loop_marker.position = 0.0
-	loop_marker.end = loop_end_beat
-	event.markers.append(loop_marker)
+		var genre := credit.ganre.strip_edges()
+		if genre.is_empty():
+			genre = "Uncategorized"
 
-	print(
-		"Chirp timeline loop configured: ", end_bar, " bars",
-		" | BPM: ", bpm,
-		" | duration: ", snappedf(loop_duration_seconds, 0.001), " seconds",
-		" | end beat: ", loop_end_beat
-	)
+		discovered_songs.append({
+			"path": audio_folder_path,
+			"resource_path": chirp_path,
+			"name": display_name,
+			"artist": credit.artist.strip_edges(),
+			"genre": genre,
+			"event": chirp_resource as ChirpEvent
+		})
 
-	# Save a real .tres copy in the app's writable data folder.
-	# The APK's res:// files are read-only, so this generated copy cannot be committed to Git.
-	var generated_directory := "user://save/generated_chirp_events"
-	var absolute_directory := ProjectSettings.globalize_path(generated_directory)
-	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
+	# Also search subfolders in case you organize Chirp resources into folders.
+	for subfolder_name in directory.get_directories():
+		scan_song_directory(path.path_join(subfolder_name))
 
-	if directory_error == OK or directory_error == ERR_ALREADY_EXISTS:
-		var generated_path := generated_directory.path_join(
-			folder_path.get_file().validate_filename() + ".tres"
-		)
-		var save_error := ResourceSaver.save(event, generated_path)
-		if save_error != OK:
-			push_warning("Could not save generated Chirp resource: " + generated_path)
-	else:
-		push_warning("Could not create generated Chirp resource folder.")
 
-	return event
+func _find_matching_audio_folder(song_folder_name: String) -> String:
+
+	var audio_directory := DirAccess.open("res://audio")
+	if audio_directory == null:
+		push_warning("Could not open res://audio")
+		return ""
+
+	# The match is exact and case-sensitive: resource filename without
+	# extension must equal the audio folder name.
+	for folder_name in audio_directory.get_directories():
+		if folder_name == song_folder_name:
+			return "res://audio".path_join(folder_name)
+
+	return ""
 
 
 # --------------------------------------------------
