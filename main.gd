@@ -435,8 +435,10 @@ func update_grid_columns() -> void:
 		MAX_VISIBLE_GRID_ROWS
 	)
 
-	# The outer grid holds genre sections; each genre has its own song grid.
+	# The outer grid holds genre sections. Keep it at its content height;
+	# the ScrollContainer, not the grid, handles overflow.
 	song_grid.columns = 1
+	song_grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
 	for genre_grid_value in genre_grids.values():
 
@@ -445,6 +447,7 @@ func update_grid_columns() -> void:
 			continue
 
 		genre_grid.columns = calculated_columns
+		genre_grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
 		var song_count := genre_grid.get_child_count()
 		if song_count <= 0:
@@ -470,6 +473,9 @@ func update_grid_columns() -> void:
 				var button := song_button as Button
 				button.custom_minimum_size.y = button_height
 				button.custom_maximum_size.y = button_height
+				# Buttons keep their calculated height; they must not expand
+				# vertically and force the whole grid to stretch.
+				button.size_flags_vertical = Control.SIZE_FILL
 
 
 # --------------------------------------------------
@@ -610,6 +616,7 @@ func _get_or_create_genre_grid(genre: String) -> GridContainer:
 
 	var section := VBoxContainer.new()
 	section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	section.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
 	var heading := Label.new()
 	heading.text = genre
@@ -620,6 +627,7 @@ func _get_or_create_genre_grid(genre: String) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.name = "SongGrid"
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	grid.add_theme_constant_override("h_separation", int(GRID_HORIZONTAL_SEPARATION))
 	grid.add_theme_constant_override("v_separation", 19)
 	section.add_child(grid)
@@ -648,6 +656,7 @@ func create_song_button(song_data: Dictionary) -> void:
 
 	new_button.name = song_name.validate_node_name()
 	new_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	new_button.size_flags_vertical = Control.SIZE_FILL
 
 	var locked := is_song_locked(song_path)
 	new_button.text = song_name + ("  🔒" if locked else "")
