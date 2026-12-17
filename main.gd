@@ -982,10 +982,12 @@ func _on_reward_unlocked(
 			load_songs()
 
 
-	Global.refresh_character_unlock_state()
+func update_character_button() -> void:
 
 	if not is_node_ready():
 		return
+
+	Global.refresh_character_unlock_state()
 
 	var remaining := int(
 		Global.character_ad_cooldown_until -
