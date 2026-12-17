@@ -280,16 +280,16 @@ horizontal_scroll_mode = 0
 
 [node name="GridContainer" type="GridContainer" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer" unique_id=319798012]
 layout_mode = 2
-size_flags_horizontal = 19
+size_flags_horizontal = 3
 size_flags_vertical = 0
 theme_override_constants/h_separation = 9
 theme_override_constants/v_separation = 19
 
 [node name="ExampleButton" type="Button" parent="screen/HBoxContainer/PlayContainer/Panel/MarginContainer/ScrollContainer/GridContainer" unique_id=1015736481]
 custom_minimum_size = Vector2(240, 250)
-custom_maximum_size = Vector2(300, 250)
+custom_maximum_size = Vector2(0, 250)
 layout_mode = 2
-size_flags_horizontal = 19
+size_flags_horizontal = 3
 size_flags_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
