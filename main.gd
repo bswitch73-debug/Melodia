@@ -428,8 +428,8 @@ func load_songs() -> void:
 		if child != example_button:
 			child.queue_free()
 
-	# Songs are now discovered from audio/<song folder>/ rather than resources/.
-	scan_song_directory("res://audio")
+	# Songs are discovered from manually authored Chirp resources in res://resources/.
+	scan_song_directory("res://resources")
 
 	discovered_songs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var genre_a := str(a.get("genre", "Uncategorized")).to_lower()
