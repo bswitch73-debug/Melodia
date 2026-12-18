@@ -102,6 +102,7 @@ var rewarded_ad: RewardedAd = null
 var rewarded_ad_loader: RewardedAdLoader = null
 
 var rewarded_ad_is_loading := false
+var ad_retry_timer: Timer
 
 var pending_reward_type: String = ""
 var pending_reward_id: String = ""
@@ -148,6 +149,14 @@ func _ready() -> void:
 	add_child(preview_gap_timer)
 
 	preview_gap_timer.timeout.connect(_on_preview_gap_timeout)
+
+	# Retry timer keeps a one-time reward request alive if AdMob temporarily
+	# cannot load an ad (for example, no fill or a temporary network failure).
+	ad_retry_timer = Timer.new()
+	ad_retry_timer.one_shot = true
+	ad_retry_timer.wait_time = 10.0
+	add_child(ad_retry_timer)
+	ad_retry_timer.timeout.connect(_load_rewarded_ad)
 
 	# Reward signals.
 	if not Global.reward_unlocked.is_connected(_on_reward_unlocked):
@@ -279,8 +288,10 @@ func _load_rewarded_ad() -> void:
 		print("Error code: ", error.code)
 		print("Error message: ", error.message)
 
-		pending_reward_type = ""
-		pending_reward_id = ""
+		# Do not discard the player's click. Keep the reward request queued
+		# and retry after a short delay.
+		if pending_reward_type != "":
+			_schedule_rewarded_ad_retry()
 
 	load_callback.on_ad_loaded = func(ad: RewardedAd) -> void:
 
@@ -291,6 +302,8 @@ func _load_rewarded_ad() -> void:
 		print("Rewarded test ad loaded successfully.")
 
 		if pending_reward_type != "":
+			if ad_retry_timer != null:
+				ad_retry_timer.stop()
 			_show_rewarded_ad()
 
 	rewarded_ad_loader.load(
@@ -337,6 +350,18 @@ func _on_rewarded_ad_requested(
 # SHOW REWARDED AD
 # --------------------------------------------------
 
+func _schedule_rewarded_ad_retry() -> void:
+
+	if ad_retry_timer == null or pending_reward_type.is_empty():
+		return
+
+	if not ad_retry_timer.is_stopped():
+		return
+
+	print("Rewarded ad request is still queued. Retrying in 10 seconds.")
+	ad_retry_timer.start(10.0)
+
+
 func _show_rewarded_ad() -> void:
 
 	if not is_instance_valid(rewarded_ad):
@@ -374,7 +399,9 @@ func _show_rewarded_ad() -> void:
 
 		print("Rewarded ad failed to show: ", error.message)
 
-		_cleanup_rewarded_ad()
+		# A failed presentation is not a completed ad view. Keep the original
+		# request and try again when another ad has loaded.
+		_cleanup_rewarded_ad(true)
 
 	rewarded_ad.full_screen_content_callback = fullscreen_callback
 
@@ -385,21 +412,24 @@ func _show_rewarded_ad() -> void:
 # CLEAN UP AFTER AD
 # --------------------------------------------------
 
-func _cleanup_rewarded_ad() -> void:
+func _cleanup_rewarded_ad(retry_pending_request: bool = false) -> void:
 
 	if is_instance_valid(rewarded_ad):
 
 		rewarded_ad.destroy()
 		rewarded_ad = null
 
-	if not reward_was_earned:
+	if not reward_was_earned and not retry_pending_request:
 
 		pending_reward_type = ""
 		pending_reward_id = ""
 
 	reward_was_earned = false
 
-	_load_rewarded_ad()
+	if retry_pending_request and pending_reward_type != "":
+		_schedule_rewarded_ad_retry()
+	else:
+		_load_rewarded_ad()
 
 
 # --------------------------------------------------
