@@ -490,6 +490,8 @@ func get_instrument_name(
 # Performer preparation
 
 func prepare_performers() -> void:
+	# Recheck the five-hour reward expiry whenever a song is entered.
+	Global.refresh_character_unlock_state()
 	performers.clear()
 	var all_performers: Array[MelodiaPerformer] = []
 
