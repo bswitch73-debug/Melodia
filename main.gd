@@ -76,6 +76,8 @@ var preview_song_instance: ChirpEventInstance = null
 var preview_fade_tween: Tween
 
 var preview_song_paths: Array[String] = []
+var preview_resource_loading := false
+var preview_loading_path: String = ""
 
 var pending_preview_path: String = ""
 
@@ -833,6 +835,31 @@ func request_song_preview(song_path: String) -> void:
 # PLAY A PREVIEW
 # --------------------------------------------------
 
+func _process(_delta: float) -> void:
+
+	if not preview_resource_loading:
+		return
+
+	var status := ResourceLoader.load_threaded_get_status(preview_loading_path)
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		var event := ResourceLoader.load_threaded_get(preview_loading_path) as ChirpEvent
+		var song_path := preview_loading_path
+		preview_resource_loading = false
+		preview_loading_path = ""
+		if event == null:
+			preview_transition_running = false
+			push_warning("Could not load preview Chirp event.")
+			return
+		event.set_meta("song_name", song_path.get_file())
+		song_events_by_path[song_path] = event
+		_start_preview_event(song_path, event)
+	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		preview_resource_loading = false
+		preview_loading_path = ""
+		preview_transition_running = false
+		push_warning("Could not load preview Chirp event.")
+
+
 func _play_preview(song_path: String) -> void:
 
 	if song_path == "":
@@ -851,13 +878,19 @@ func _play_preview(song_path: String) -> void:
 			push_warning("Could not find Chirp resource for: " + song_path)
 			preview_transition_running = false
 			return
-		event = load(resource_path) as ChirpEvent
-		if event == null:
-			push_warning("Could not load Chirp event for: " + song_path)
+		var request_error := ResourceLoader.load_threaded_request(resource_path)
+		if request_error != OK and request_error != ERR_BUSY:
+			push_warning("Could not start loading preview: " + resource_path)
 			preview_transition_running = false
 			return
-		event.set_meta("song_name", song_path.get_file())
-		song_events_by_path[song_path] = event
+		preview_loading_path = resource_path
+		preview_resource_loading = true
+		return
+
+	_start_preview_event(song_path, event)
+
+
+func _start_preview_event(song_path: String, event: ChirpEvent) -> void:
 
 	if event.sheet_mode != ChirpEvent.SheetMode.TIMELINE:
 		push_warning("Preview requires a TIMELINE ChirpEvent.")
