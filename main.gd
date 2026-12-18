@@ -551,37 +551,37 @@ func _save_song_locks() -> void:
 
 func scan_song_directory(path: String) -> void:
 
-	# The resources folder contains the manually authored Chirp events.
-	# Each event must have a matching folder under res://audio.
-	var directory := DirAccess.open(path)
-	if directory == null:
-		push_warning("Could not open Chirp resources folder: " + path)
+	# ResourceLoader.list_directory works with resources packed inside exported APKs.
+	# DirAccess.get_files() can miss converted .tres files after export.
+	var entries := ResourceLoader.list_directory(path)
+	if entries.is_empty():
+		push_warning("No resources found in song directory: " + path)
 		return
 
-	for file_name in directory.get_files():
-		var extension := file_name.get_extension().to_lower()
+	for entry in entries:
+		# ResourceLoader returns directory names with a trailing slash.
+		if entry.ends_with("/"):
+			scan_song_directory(path.path_join(entry.trim_suffix("/")))
+			continue
+
+		var extension := entry.get_extension().to_lower()
 		if extension != "tres" and extension != "res":
 			continue
 
-		var chirp_path := path.path_join(file_name)
-		# Identify text-based Chirp resources from their header without loading audio.
-		if not _is_chirp_event_resource(chirp_path):
-			continue
-
-		var song_folder_name := file_name.get_basename()
+		var chirp_path := path.path_join(entry)
+		var song_folder_name := entry.get_basename()
 		var audio_folder_path := _find_matching_audio_folder(song_folder_name)
 		if audio_folder_path.is_empty():
-			push_warning(
-				"No matching audio folder for Chirp resource: " + song_folder_name
-			)
 			continue
 
+		# The resources directory is reserved for song events. Matching the event
+		# filename to an audio folder avoids loading every song just to identify it.
 		var info_path := audio_folder_path.path_join("info.tres")
 		if not ResourceLoader.exists(info_path):
 			push_warning("Missing info.tres in: " + audio_folder_path)
 			continue
 
-		var credit_resource = load(info_path)
+		var credit_resource = ResourceLoader.load(info_path)
 		if not credit_resource is SongCredit:
 			push_warning("info.tres is not a SongCredit resource: " + info_path)
 			continue
@@ -605,52 +605,16 @@ func scan_song_directory(path: String) -> void:
 			"genre": genre
 		})
 
-	# Also search subfolders in case you organize Chirp resources into folders.
-	for subfolder_name in directory.get_directories():
-		scan_song_directory(path.path_join(subfolder_name))
-
-
-func _is_chirp_event_resource(resource_path: String) -> bool:
-	# Godot .tres files are text, so their script class can be checked cheaply.
-	if resource_path.get_extension().to_lower() == "tres":
-		var file := FileAccess.open(resource_path, FileAccess.READ)
-		if file == null:
-			push_warning("Could not read resource header: " + resource_path)
-			return false
-
-		# The gd_resource header contains script_class when one is assigned.
-		for _line_index in range(10):
-			if file.eof_reached():
-				break
-			var header_line := file.get_line()
-			if header_line.begins_with("["):
-				return header_line.contains('script_class="ChirpEvent"')
-
-		return false
-
-	# Binary .res files have no readable text header, so inspect their script.
-	# This fallback is only used for .res files.
-	var resource := ResourceLoader.load(
-		resource_path,
-		"Resource",
-		ResourceLoader.CACHE_MODE_IGNORE
-	) as Resource
-	if resource == null or resource.get_script() == null:
-		return false
-
-	return resource.get_script().get_global_name() == "ChirpEvent"
-
 
 func _find_matching_audio_folder(song_folder_name: String) -> String:
 
-	var audio_directory := DirAccess.open("res://audio")
-	if audio_directory == null:
-		push_warning("Could not open res://audio")
-		return ""
+	# Use ResourceLoader so audio folders are discoverable inside exported PCKs.
+	for entry in ResourceLoader.list_directory("res://audio"):
+		if not entry.ends_with("/"):
+			continue
 
-	# The match is exact and case-sensitive: resource filename without
-	# extension must equal the audio folder name.
-	for folder_name in audio_directory.get_directories():
+		var folder_name := entry.trim_suffix("/")
+		# The match is exact and case-sensitive.
 		if folder_name == song_folder_name:
 			return "res://audio".path_join(folder_name)
 
