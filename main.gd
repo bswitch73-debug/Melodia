@@ -564,8 +564,8 @@ func scan_song_directory(path: String) -> void:
 			continue
 
 		var chirp_path := path.path_join(file_name)
-		# Check the resource type without loading its audio streams.
-		if ResourceLoader.get_resource_script_class(chirp_path) != "ChirpEvent":
+		# Identify text-based Chirp resources from their header without loading audio.
+		if not _is_chirp_event_resource(chirp_path):
 			continue
 
 		var song_folder_name := file_name.get_basename()
@@ -608,6 +608,37 @@ func scan_song_directory(path: String) -> void:
 	# Also search subfolders in case you organize Chirp resources into folders.
 	for subfolder_name in directory.get_directories():
 		scan_song_directory(path.path_join(subfolder_name))
+
+
+func _is_chirp_event_resource(resource_path: String) -> bool:
+	# Godot .tres files are text, so their script class can be checked cheaply.
+	if resource_path.get_extension().to_lower() == "tres":
+		var file := FileAccess.open(resource_path, FileAccess.READ)
+		if file == null:
+			push_warning("Could not read resource header: " + resource_path)
+			return false
+
+		# The gd_resource header contains script_class when one is assigned.
+		for _line_index in range(10):
+			if file.eof_reached():
+				break
+			var header_line := file.get_line()
+			if header_line.begins_with("["):
+				return header_line.contains('script_class="ChirpEvent"')
+
+		return false
+
+	# Binary .res files have no readable text header, so inspect their script.
+	# This fallback is only used for .res files.
+	var resource := ResourceLoader.load(
+		resource_path,
+		"Resource",
+		ResourceLoader.CACHE_MODE_IGNORE
+	) as Resource
+	if resource == null or resource.get_script() == null:
+		return false
+
+	return resource.get_script().get_global_name() == "ChirpEvent"
 
 
 func _find_matching_audio_folder(song_folder_name: String) -> String:
