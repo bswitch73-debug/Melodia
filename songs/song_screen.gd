@@ -5,6 +5,7 @@ extends CanvasLayer
 
 var song_event: ChirpEvent
 var song_playback: ChirpEventInstance
+var song_resource_loading := false
 
 
 # Instrument discovery
@@ -75,65 +76,86 @@ func _ready() -> void:
 
 	load_song()
 
-	if song_event == null:
-		push_error("Song event could not be loaded.")
+
+# Song loading
+
+func load_song() -> void:
+
+	var resource_path := Global.selected_song_resource_path
+
+	if resource_path.is_empty():
+		push_error("No song resource was selected from the Main screen.")
 		return
+
+	# Load the selected event in the background so scene changes do not
+	# block the main thread while its audio streams are being loaded.
+	var request_error := ResourceLoader.load_threaded_request(resource_path)
+	if request_error != OK and request_error != ERR_BUSY:
+		push_error("Could not start loading song: " + resource_path)
+		return
+
+	song_resource_loading = true
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+
+	if song_resource_loading:
+		var status := ResourceLoader.load_threaded_get_status(
+			Global.selected_song_resource_path
+		)
+
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			var loaded_song := ResourceLoader.load_threaded_get(
+				Global.selected_song_resource_path
+			) as ChirpEvent
+			song_resource_loading = false
+			if loaded_song == null:
+				push_error("Selected resource is not a ChirpEvent.")
+				return
+			_initialize_song(loaded_song)
+		elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			song_resource_loading = false
+			push_error("Could not load selected song resource.")
+		return
+
+	if song_event == null:
+		return
+
+	for info in instruments:
+		var instrument: ChirpInstrument = info["instrument"]
+		var audio_level := Chirp.get_instrument_audio_level(instrument)
+		for performer in performers:
+			if performer.assigned_instrument == instrument:
+				performer.set_audio_level(audio_level)
+				break
+
+
+func _initialize_song(loaded_song: ChirpEvent) -> void:
+
+	song_event = loaded_song
 
 	if song_event.sheet_mode != ChirpEvent.SheetMode.TIMELINE:
 		push_error("Song must use TIMELINE mode.")
 		return
 
 	song_playback = Chirp.create_instance(song_event)
-
 	if song_playback == null:
 		push_error("Could not create song playback instance.")
 		return
 
 	song_playback.timeline_beat.connect(_on_timeline_beat)
-
 	discover_instruments(song_event)
 
 	for info in instruments:
-
 		var instrument: ChirpInstrument = info["instrument"]
-
 		Chirp.create_instrument_capture(instrument)
 
 	prepare_performers()
-
 	prepare_instrument_buttons()
-
 	set_colors()
 
-
-# Song loading
-
-func load_song() -> void:
-
-	var selected_song_path: String = Global.selected_song_path
-
-	if selected_song_path.is_empty():
-		push_error("No song path was selected from the Main screen.")
-		return
-
-	# Main.gd creates this ChirpEvent from the audio folder at startup.
-	# Keep a file-loading fallback for older projects that still select a .tres event.
-	var loaded_song: Variant = Global.selected_song_event
-
-	if loaded_song == null:
-		loaded_song = load(selected_song_path)
-
-	if loaded_song == null:
-		push_error("Could not load song: " + selected_song_path)
-		return
-
-	if not loaded_song is ChirpEvent:
-		push_error("Selected resource is not a ChirpEvent: " + selected_song_path)
-		return
-
-	song_event = loaded_song as ChirpEvent
-
-	print("Successfully loaded song: ", selected_song_path)
+	print("Successfully loaded song: ", Global.selected_song_path)
 
 
 # Random button colours
