@@ -36,7 +36,7 @@ var discovered_songs: Array[Dictionary] = []
 @export var locked_song_paths: Array[String] = []
 @export var enable_random_song_locks: bool = true
 
-const RANDOM_LOCK_PERCENTAGE := 0.70
+const RANDOM_LOCK_PERCENTAGE := 0.80
 const SONG_LOCK_SAVE_PATH := "user://song_locks.cfg"
 
 const LOCKED_SONG_OPACITY := 0.70
