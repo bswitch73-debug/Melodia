@@ -685,7 +685,7 @@ func _get_or_create_genre_grid(genre: String) -> GridContainer:
 	var heading := Label.new()
 	heading.text = genre
 	heading.add_theme_font_size_override("font_size", 28)
-	heading.add_theme_color_override("font_color", Color.WHITE)
+	heading.add_theme_color_override("font_color", Color.BLACK)
 	section.add_child(heading)
 
 	var grid := GridContainer.new()
@@ -745,7 +745,8 @@ func create_song_button(song_data: Dictionary) -> void:
 	artist_label.add_theme_color_override("font_color", Color.BLACK)
 	new_button.add_child(artist_label)
 
-	if not locked and not preview_song_paths.has(song_path):
+	# Every song can be previewed, whether it is locked or unlocked.
+	if not preview_song_paths.has(song_path):
 		preview_song_paths.append(song_path)
 
 	new_button.set_meta("song_path", song_path)
@@ -821,9 +822,6 @@ func _on_hover_timer_timeout() -> void:
 	if hovered_song_path == "":
 		return
 
-	if is_song_locked(hovered_song_path):
-		return
-
 	request_song_preview(hovered_song_path)
 
 
@@ -832,9 +830,6 @@ func _on_hover_timer_timeout() -> void:
 # --------------------------------------------------
 
 func request_song_preview(song_path: String) -> void:
-
-	if is_song_locked(song_path):
-		return
 
 	if preview_song_instance != null and pending_preview_path == song_path:
 		return
@@ -892,10 +887,6 @@ func _process(_delta: float) -> void:
 func _play_preview(song_path: String) -> void:
 
 	if song_path == "":
-		preview_transition_running = false
-		return
-
-	if is_song_locked(song_path):
 		preview_transition_running = false
 		return
 
