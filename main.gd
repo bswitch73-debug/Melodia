@@ -565,7 +565,7 @@ func scan_song_directory(path: String) -> void:
 
 		var chirp_path := path.path_join(file_name)
 		# Check the resource type without loading its audio streams.
-		if ResourceLoader.get_resource_type(chirp_path) != "ChirpEvent":
+		if ResourceLoader.get_resource_script_class(chirp_path) != "ChirpEvent":
 			continue
 
 		var song_folder_name := file_name.get_basename()
