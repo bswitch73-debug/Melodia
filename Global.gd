@@ -6,6 +6,7 @@ signal reward_unlocked(reward_type: String, reward_id: String)
 
 var selected_song_path: String = ""
 var selected_song_event: ChirpEvent = null
+var selected_song_resource_path: String = ""
 var characters_unlocked: bool = false
 var character_ad_cooldown_until: int = 0
 var unlocked_songs: Array[String] = []
