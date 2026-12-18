@@ -23,6 +23,7 @@ extends CanvasLayer
 @onready var preview_label: Label = $screen/HBoxContainer/VBoxContainer/preview
 
 var song_events_by_path: Dictionary = {}
+var song_resource_paths_by_path: Dictionary = {}
 var genre_grids: Dictionary = {}
 var discovered_songs: Array[Dictionary] = []
 
@@ -453,6 +454,7 @@ func load_songs() -> void:
 
 	preview_song_paths.clear()
 	song_events_by_path.clear()
+	song_resource_paths_by_path.clear()
 	genre_grids.clear()
 	discovered_songs.clear()
 
@@ -560,8 +562,8 @@ func scan_song_directory(path: String) -> void:
 			continue
 
 		var chirp_path := path.path_join(file_name)
-		var chirp_resource = load(chirp_path)
-		if not chirp_resource is ChirpEvent:
+		# Check the resource type without loading its audio streams.
+		if ResourceLoader.get_resource_type(chirp_path) != "ChirpEvent":
 			continue
 
 		var song_folder_name := file_name.get_basename()
@@ -583,7 +585,6 @@ func scan_song_directory(path: String) -> void:
 			continue
 
 		var credit := credit_resource as SongCredit
-		var chirp_event := chirp_resource as ChirpEvent
 		var display_name := credit.name.strip_edges()
 		if display_name.is_empty():
 			display_name = song_folder_name
@@ -592,19 +593,14 @@ func scan_song_directory(path: String) -> void:
 		if genre.is_empty():
 			genre = "Uncategorized"
 
-		# Keep the info.tres details attached to this manually authored event
-		# so preview labels can use the same metadata as the song card.
-		chirp_event.set_meta("song_name", display_name)
-		chirp_event.set_meta("artist", credit.artist.strip_edges())
-		chirp_event.set_meta("genre", genre)
+		song_resource_paths_by_path[audio_folder_path] = chirp_path
 
 		discovered_songs.append({
 			"path": audio_folder_path,
 			"resource_path": chirp_path,
 			"name": display_name,
 			"artist": credit.artist.strip_edges(),
-			"genre": genre,
-			"event": chirp_event
+			"genre": genre
 		})
 
 	# Also search subfolders in case you organize Chirp resources into folders.
@@ -757,7 +753,8 @@ func song_selected(song_path: String) -> void:
 	stop_song_preview(false)
 
 	Global.selected_song_path = song_path
-	Global.selected_song_event = song_events_by_path.get(song_path) as ChirpEvent
+	Global.selected_song_event = null
+	Global.selected_song_resource_path = str(song_resource_paths_by_path.get(song_path, ""))
 
 	get_tree().change_scene_to_file(
 		"res://songs/SongScreen.tscn"
@@ -849,9 +846,18 @@ func _play_preview(song_path: String) -> void:
 	var event := song_events_by_path.get(song_path) as ChirpEvent
 
 	if event == null:
-		push_warning("Could not find generated Chirp event for: " + song_path)
-		preview_transition_running = false
-		return
+		var resource_path := str(song_resource_paths_by_path.get(song_path, ""))
+		if resource_path.is_empty():
+			push_warning("Could not find Chirp resource for: " + song_path)
+			preview_transition_running = false
+			return
+		event = load(resource_path) as ChirpEvent
+		if event == null:
+			push_warning("Could not load Chirp event for: " + song_path)
+			preview_transition_running = false
+			return
+		event.set_meta("song_name", song_path.get_file())
+		song_events_by_path[song_path] = event
 
 	if event.sheet_mode != ChirpEvent.SheetMode.TIMELINE:
 		push_warning("Preview requires a TIMELINE ChirpEvent.")
