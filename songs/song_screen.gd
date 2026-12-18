@@ -207,22 +207,7 @@ func set_colors() -> void:
 		button.add_theme_stylebox_override("normal", normal)
 		button.add_theme_stylebox_override("hover", hover)
 		button.add_theme_stylebox_override("pressed", pressed)
-# Audio reactivity
-
-func _process(_delta: float) -> void:
-
-	for info in instruments:
-
-		var instrument: ChirpInstrument = info["instrument"]
-		var audio_level := Chirp.get_instrument_audio_level(instrument)
-
-		for performer in performers:
-
-			if performer.assigned_instrument == instrument:
-
-				performer.set_audio_level(audio_level)
-				break
-
+# Audio reactivity is handled by the shared _process function above.
 
 # Middle-out button order
 
