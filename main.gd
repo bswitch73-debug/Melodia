@@ -707,12 +707,10 @@ func create_song_button(song_data: Dictionary) -> void:
 	var song_name := str(song_data.get("name", "Untitled"))
 	var artist := str(song_data.get("artist", "Unknown artist"))
 	var genre := str(song_data.get("genre", "Uncategorized"))
-	var event := song_data.get("event") as ChirpEvent
-
-	if song_path.is_empty() or event == null:
+	# Song metadata is discovered without loading the Chirp audio resource.
+	# The event is loaded asynchronously only when a preview or song is requested.
+	if song_path.is_empty():
 		return
-
-	song_events_by_path[song_path] = event
 
 	var new_button := example_button.duplicate() as Button
 	if new_button == null:
